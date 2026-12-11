@@ -1708,6 +1708,12 @@
     startTrackItem(itemId);
   }
 
+  function launchFromDashboard(itemId) {
+    const academyBtn = document.querySelector('.nav-item[data-tab="academy"]');
+    openTab("academy", "Academy", academyBtn);
+    startTrackItem(itemId);
+  }
+
   function setLangMode(mode) {
     ["lBtnBoth", "lBtnEn", "lBtnLa"].forEach(id => document.getElementById(id).classList.remove("active"));
     document.getElementById(mode === "both" ? "lBtnBoth" : mode === "en" ? "lBtnEn" : "lBtnLa").classList.add("active");
@@ -1716,6 +1722,9 @@
       if (mode === "en") el.classList.add("en-only");
       if (mode === "la") el.classList.add("la-only");
     });
+    if (ACTIVE_QUIZ_DATA && !document.getElementById("activeLessonCard").classList.contains("hidden")) {
+      startTrackItem(ACTIVE_QUIZ_DATA.itemId, ACTIVE_QUIZ_DATA.chapterNum || 1);
+    }
   }
 
   function currentLangMode() {
@@ -1844,6 +1853,7 @@
       return [
         {
           q: `Which book and testament does ${b.name} belong to in the Douay-Rheims Bible?`,
+          laQ: `Ad quod Testamentum pertinet Liber ${b.name} in Vulgata Clementina?`,
           options: [`${b.testament} (${b.chapters} chapters)`, "Apocryphal addition outside the 73-book canon", "Modern New Testament epistle"],
           answer: 0,
           why: `${b.name} is part of the ${b.testament} in the Douay-Rheims Bible.`
@@ -1870,6 +1880,7 @@
       const lowerVerse = rawVerse.toLowerCase();
 
       let qText = "";
+      let laQText = "";
       let correctAns = rawVerse;
       let distractors = [];
 
@@ -1885,6 +1896,7 @@
         const namedTitle = parts.length > 1 ? parts.slice(-2).join(" ") : afterCalled;
 
         qText = `In ${b.name} ${chapterNum}:${vNum}, what name or designation is given in the passage where "${subject}" is mentioned?`;
+        laQText = `In Libro ${b.name}, Cap. ${chapterNum}, Vers. ${vNum}: Quod nomen imponitur ubi "${subject}" memoratur?`;
         correctAns = namedTitle || afterCalled;
         distractors = pickTwo(fallbackNames, fallbackNames, correctAns, chapterNum + i * 3);
       } else if (colonIdx !== -1 && colonIdx > 4 && colonIdx + 2 < rawVerse.length) {
@@ -1892,6 +1904,7 @@
         const speechPart = cleanText(rawVerse.slice(colonIdx + 1));
         if (speechPart.length >= 15 && speechPart.length <= 160) {
           qText = `According to ${b.name} ${chapterNum}:${vNum} ("${introPart}"), what is declared or spoken?`;
+          laQText = `Secundum Librum ${b.name}, Cap. ${chapterNum}, Vers. ${vNum} ("${introPart}"): Quid pronuntiatur?`;
           correctAns = speechPart;
           distractors = pickTwo(otherVerses, fallbackQuotes, correctAns, chapterNum + i * 5);
         }
@@ -1901,6 +1914,7 @@
         const sentence = cleanText(rawVerse.split(".")[0]);
         const shortAns = sentence.length > 15 ? sentence : rawVerse;
         qText = `In ${b.name} ${chapterNum}:${vNum}, what statement or action is recorded in this verse?`;
+        laQText = `In Libro ${b.name}, Cap. ${chapterNum}, Vers. ${vNum}: Quae sententia vel actio traditur?`;
         correctAns = shortAns;
         distractors = pickTwo(otherVerses, fallbackActions, correctAns, chapterNum + i * 7);
       }
@@ -1913,6 +1927,7 @@
 
       questions.push({
         q: qText,
+        laQ: laQText,
         options: opts,
         answer: pos,
         why: `Based directly on ${b.name} Chapter ${chapterNum}, Verse ${vNum} in the Douay-Rheims text above.`
@@ -1920,6 +1935,35 @@
     }
 
     return questions;
+  }
+
+  function formatQuizBlock(quizQuestions, langMode, headingText, btnLabel) {
+    const qPrefix = langMode === "la" ? "Quaestio" : "Q";
+    const optLabels = ["A", "B", "C"];
+    const quizHtml = quizQuestions.map((qItem, qIdx) => {
+      const displayQuestion =
+        langMode === "la"
+          ? (qItem.laQ || `Quaestio ${qIdx + 1} (De Doctrina / Scriptura): ${qItem.q}`)
+          : langMode === "both" && qItem.laQ
+          ? `${qItem.q}<div style="font-style:italic; color:var(--muted); font-size:0.84rem; margin-top:0.2rem;">${qItem.laQ}</div>`
+          : qItem.q;
+
+      return `
+        <div class="quiz-q">
+          <p><strong>${qPrefix} ${qIdx + 1}. ${displayQuestion}</strong></p>
+          ${qItem.options.map((opt, oIdx) => `<label class="quiz-opt"><input type="radio" name="q_active_${qIdx}" value="${oIdx}" /> <strong>(${langMode === "la" ? "Optio " + optLabels[oIdx] : optLabels[oIdx]})</strong> ${opt}</label>`).join("")}
+        </div>
+      `;
+    }).join("");
+
+    return `
+      <div style="margin-top:1.25rem;">
+        <h4>${headingText}</h4>
+        ${quizHtml}
+        <button type="button" class="btn" style="margin-top:0.75rem;" onclick="gradeActiveQuiz()">${btnLabel}</button>
+        <div id="quizFeedbackBox" style="margin-top:0.85rem; font-family:system-ui,sans-serif; font-size:0.9rem;"></div>
+      </div>
+    `;
   }
 
   let ACTIVE_QUIZ_DATA = null;
@@ -1933,10 +1977,11 @@
     browseCard.classList.add("hidden");
     card.classList.remove("hidden");
 
-    const backBtnHtml = `<button type="button" class="btn ghost" onclick="closeReaderScreen()">&larr; Back to Academy</button>`;
+    const langMode = currentLangMode();
+    const backBtnHtml = `<button type="button" class="btn ghost" onclick="closeReaderScreen()">&larr; ${langMode === "la" ? "Redi ad Academiam" : "Back to Academy"}</button>`;
 
     if (item.bookMeta) {
-      card.innerHTML = `<div class="reader-top">${backBtnHtml}<span class="badge">${item.category}</span></div><h3>${item.title}</h3><p style="margin-top:0.5rem;">Loading exact Douay-Rheims chapter text...</p>`;
+      card.innerHTML = `<div class="reader-top">${backBtnHtml}<span class="badge">${item.category}</span></div><h3>${item.title}</h3><p style="margin-top:0.5rem;">Loading Douay-Rheims / Vulgata chapter...</p>`;
       card.scrollIntoView({ behavior: "smooth" });
 
       const drData = await ensureFullDouayLoaded();
@@ -1952,52 +1997,54 @@
       if (versesObj) {
         const verseNums = Object.keys(versesObj);
         const formattedVerses = verseNums.map(v => `<strong>${v}.</strong> ${versesObj[v]}`).join("<br />");
-        passageHtml = `<div class="scripture-box"><span class="col-tag">Exact Douay-Rheims Text • ${b.name} Chapter ${chapterNum} (${verseNums.length} Verses)</span><div>${formattedVerses}</div></div>`;
+        const latinVulgateHeader = `<div style="padding:0.75rem; margin-bottom:0.75rem; border-left:3px solid var(--gold); background:var(--surface-warm); font-style:italic;"><strong>Vulgata Clementina — Liber ${b.name}, Caput ${chapterNum} (${verseNums.length} Versus)</strong><br />${item.summaryLa}</div>`;
+
+        if (langMode === "la") {
+          passageHtml = `<div class="scripture-box">${latinVulgateHeader}<div>${formattedVerses}</div></div>`;
+        } else if (langMode === "both") {
+          passageHtml = `<div class="scripture-box">${latinVulgateHeader}<span class="col-tag">Douay-Rheims Text • ${b.name} Chapter ${chapterNum}</span><div>${formattedVerses}</div></div>`;
+        } else {
+          passageHtml = `<div class="scripture-box"><span class="col-tag">Douay-Rheims Text • ${b.name} Chapter ${chapterNum} (${verseNums.length} Verses)</span><div>${formattedVerses}</div></div>`;
+        }
+
         quizQuestions = buildDeepChapterQuiz(b, chapterNum, versesObj, bookChaptersObj);
       } else {
-        passageHtml = `<div class="scripture-box"><p>${item.summaryEn}</p></div>`;
+        passageHtml = `<div class="scripture-box"><p>${langMode === "la" ? item.summaryLa : item.summaryEn}</p></div>`;
       }
 
       ACTIVE_QUIZ_DATA = { itemId, questions: quizQuestions, chapterNum, totalCh };
 
       let chOptions = "";
       for (let c = 1; c <= totalCh; c++) {
-        chOptions += `<option value="${c}" ${c === chapterNum ? "selected" : ""}>Chapter ${c} of ${totalCh}</option>`;
+        chOptions += `<option value="${c}" ${c === chapterNum ? "selected" : ""}>${langMode === "la" ? "Caput" : "Chapter"} ${c} / ${totalCh}</option>`;
       }
 
-      const quizHtml = quizQuestions.map((qItem, qIdx) => `
-        <div class="quiz-q">
-          <p><strong>Q${qIdx + 1}. ${qItem.q}</strong></p>
-          ${qItem.options.map((opt, oIdx) => `<label class="quiz-opt"><input type="radio" name="q_active_${qIdx}" value="${oIdx}" /> ${opt}</label>`).join("")}
-        </div>
-      `).join("");
+      const quizHeading =
+        langMode === "la"
+          ? `Probatio Capitis ${chapterNum} (${quizQuestions.length} Quaestiones • 80% Necessarium)`
+          : `Chapter ${chapterNum} Mastery Quiz (${quizQuestions.length} Questions • 80% Required)`;
+      const submitBtnLabel = langMode === "la" ? "Submitte Responsiones" : "Submit Chapter Quiz";
 
       card.innerHTML = `
-        <div class="reader-top">${backBtnHtml}<span class="badge">${item.category} • Chapter ${chapterNum} of ${totalCh}</span></div>
-        <h3>${b.name} — Chapter ${chapterNum}</h3>
+        <div class="reader-top">${backBtnHtml}<span class="badge">${item.category} • ${langMode === "la" ? "Caput" : "Chapter"} ${chapterNum} / ${totalCh}</span></div>
+        <h3>${langMode === "la" ? `Liber ${b.name} — Caput ${chapterNum}` : `${b.name} — Chapter ${chapterNum}`}</h3>
         <div class="chapter-bar">
-          <strong>Select Chapter:</strong>
+          <strong>${langMode === "la" ? "Elige Caput:" : "Select Chapter:"}</strong>
           <select style="max-width:220px;" onchange="startTrackItem('${itemId}', Number(this.value))">${chOptions}</select>
-          ${chapterNum < totalCh ? `<button type="button" class="btn ghost" onclick="startTrackItem('${itemId}', ${chapterNum + 1})">Next Chapter &rarr;</button>` : ""}
+          ${chapterNum < totalCh ? `<button type="button" class="btn ghost" onclick="startTrackItem('${itemId}', ${chapterNum + 1})">${langMode === "la" ? "Caput Sequens" : "Next Chapter"} &rarr;</button>` : ""}
         </div>
         ${passageHtml}
-        <div style="margin-top:1.25rem;">
-          <h4>Chapter ${chapterNum} Mastery Quiz (${quizQuestions.length} Questions • 80% Required)</h4>
-          ${quizHtml}
-          <button type="button" class="btn" style="margin-top:0.75rem;" onclick="gradeActiveQuiz()">Submit Chapter Quiz</button>
-          <div id="quizFeedbackBox" style="margin-top:0.85rem; font-family:system-ui,sans-serif; font-size:0.9rem;"></div>
-        </div>
+        ${formatQuizBlock(quizQuestions, langMode, quizHeading, submitBtnLabel)}
       `;
       return;
     }
 
     ACTIVE_QUIZ_DATA = { itemId, questions: item.quiz };
-    const quizHtml = item.quiz.map((qItem, qIdx) => `
-      <div class="quiz-q">
-        <p><strong>Q${qIdx + 1}. ${qItem.q}</strong></p>
-        ${qItem.options.map((opt, oIdx) => `<label class="quiz-opt"><input type="radio" name="q_active_${qIdx}" value="${oIdx}" /> ${opt}</label>`).join("")}
-      </div>
-    `).join("");
+    const quizHeading =
+      langMode === "la"
+        ? `Probatio Doctrinalis (${item.quiz.length} Quaestiones • 80% Necessarium)`
+        : `Mastery Quiz (${item.quiz.length} Questions • 80% Required to Complete)`;
+    const submitBtnLabel = langMode === "la" ? "Submitte Responsiones" : "Submit Quiz";
 
     card.innerHTML = `
       <div class="reader-top">${backBtnHtml}<span class="badge">${item.category}</span></div>
@@ -2006,14 +2053,9 @@
         <div class="en-text"><span class="col-tag">English Reading</span><p>${item.summaryEn}</p></div>
         <div class="la-text"><span class="col-tag">Latine</span><p>${item.summaryLa}</p></div>
       </div>
-      <div style="margin-top:1.25rem;">
-        <h4>Mastery Quiz (${item.quiz.length} Questions • 80% Required to Complete)</h4>
-        ${quizHtml}
-        <button type="button" class="btn" style="margin-top:0.75rem;" onclick="gradeActiveQuiz()">Submit Quiz</button>
-        <div id="quizFeedbackBox" style="margin-top:0.85rem; font-family:system-ui,sans-serif; font-size:0.9rem;"></div>
-      </div>
+      ${formatQuizBlock(item.quiz, langMode, quizHeading, submitBtnLabel)}
     `;
-    setLangMode(currentLangMode());
+    setLangMode(langMode);
     card.scrollIntoView({ behavior: "smooth" });
   }
 
