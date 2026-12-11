@@ -20,7 +20,7 @@
       --ok: #1e662b;
       --locked: #786f64;
 
-      /* Order Badge Colors */
+      /* Order Badge & Accent Colors */
       --ord-roman: #6e1616;
       --ord-dom: #1e2320;
       --ord-fran: #664122;
@@ -331,14 +331,96 @@
     .ord-carmelite { background: var(--ord-carm); }
     .ord-benedictine { background: var(--ord-ben); }
 
-    .saint-bio-box {
+    /* POP-UP MODAL FOR SAINT READING */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.62);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      z-index: 200;
+    }
+    .modal-backdrop.hidden { display: none; }
+    .modal-card {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-top: 6px solid var(--ord-roman);
+      border-radius: 12px;
+      max-width: 560px;
+      width: 100%;
+      padding: 1.4rem;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.35);
+      font-family: system-ui, sans-serif;
+    }
+    .modal-card.modal-ord-roman { border-top-color: var(--ord-roman); }
+    .modal-card.modal-ord-dominican { border-top-color: var(--ord-dom); }
+    .modal-card.modal-ord-franciscan { border-top-color: var(--ord-fran); }
+    .modal-card.modal-ord-carmelite { border-top-color: var(--ord-carm); }
+    .modal-card.modal-ord-benedictine { border-top-color: var(--ord-ben); }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+      margin-bottom: 0.65rem;
+    }
+    .modal-order-tag {
+      display: inline-block;
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.25rem 0.6rem;
+      border-radius: 4px;
+    }
+    .modal-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.25rem;
+      margin-top: 0.55rem;
+    }
+    .modal-ord-roman .modal-title { color: var(--ord-roman); }
+    .modal-ord-dominican .modal-title { color: var(--ord-dom); }
+    .modal-ord-franciscan .modal-title { color: var(--ord-fran); }
+    .modal-ord-carmelite .modal-title { color: var(--ord-carm); }
+    .modal-ord-benedictine .modal-title { color: var(--ord-ben); }
+    body.dark-theme .modal-card[class*="modal-ord-"] .modal-title { color: var(--f4ede2, #f4ede2); }
+
+    .modal-close-x {
+      background: var(--surface-warm);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      width: 34px;
+      height: 34px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .modal-meta-line {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+    }
+    .modal-bio {
       margin-top: 0.85rem;
-      padding: 0.95rem 1.05rem;
-      border-radius: 8px;
+      padding: 0.9rem;
       background: var(--bg);
       border: 1px solid var(--border);
-      border-left: 4px solid var(--gold);
-      font-family: system-ui, sans-serif;
+      border-radius: 8px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 0.95rem;
+      line-height: 1.65;
+    }
+    .modal-footer {
+      margin-top: 1.1rem;
+      display: flex;
+      justify-content: flex-end;
     }
 
     .setting-row {
@@ -523,6 +605,25 @@
       </div>
     </section>
   </main>
+</div>
+
+<!-- SAINT POP-UP MODAL -->
+<div class="modal-backdrop hidden" id="saintModalBackdrop" onclick="handleModalBackdropClick(event)">
+  <div class="modal-card modal-ord-roman" id="saintModalCard" role="dialog" aria-modal="true" aria-labelledby="saintModalTitle">
+    <div class="modal-header">
+      <div>
+        <span class="modal-order-tag ord-roman" id="saintModalOrderTag">1962 Roman / SSPX</span>
+        <div class="modal-meta-line" id="saintModalDateLine"></div>
+      </div>
+      <button type="button" class="modal-close-x" onclick="closeSaintModal()" aria-label="Close pop-up">&times;</button>
+    </div>
+    <h3 class="modal-title" id="saintModalTitle">Saint Name</h3>
+    <div class="modal-meta-line" id="saintModalRankLine"></div>
+    <div class="modal-bio" id="saintModalBio"></div>
+    <div class="modal-footer">
+      <button type="button" class="btn" onclick="closeSaintModal()">Close</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -717,7 +818,7 @@
     { num: 60, key: "2 Thessalonians", testament: "New Testament", name: "2 Thessalonians", chapters: 3, note: "Holding fast to apostolic traditions taught by word or epistle." },
     { num: 61, key: "1 Timothy", testament: "New Testament", name: "1 Timothy", chapters: 6, note: "Pastoral care, order in the Church, and the Church as pillar of truth." },
     { num: 62, key: "2 Timothy", testament: "New Testament", name: "2 Timothy", chapters: 4, note: "Guarding the deposit of faith and enduring hardship for the Gospel." },
-    { num: 63, key: "Titus", testament: "Old Testament" === "New Testament" ? "Old Testament" : "New Testament", name: "Titus", chapters: 3, note: "Sound doctrine, good works, and regeneration through Baptism." },
+    { num: 63, key: "Titus", testament: "New Testament", name: "Titus", chapters: 3, note: "Sound doctrine, good works, and regeneration through Baptism." },
     { num: 64, key: "Philemon", testament: "New Testament", name: "Philemon", chapters: 1, note: "Christian charity and brotherhood in Christ." },
     { num: 65, key: "Hebrews", testament: "New Testament", name: "Hebrews", chapters: 13, note: "Christ's eternal High Priesthood after the order of Melchisedech." },
     { num: 66, key: "James", testament: "New Testament", name: "St. James", chapters: 5, note: "Living faith shown by good works, prayer, and anointing of the sick." },
@@ -755,7 +856,6 @@
     { name: "Benedictines (O.S.B.)", charism: "Ora et labora (prayer and work) under the Rule of St. Benedict and solemn liturgical choir office.", formation: "Postulancy → Novitiate → Temporary & Solemn Monastic Profession (plus Oblates).", contact: "Our Lady of Guadalupe Monastery: 142 Joseph Blane Rd, Silver City, NM 88061." }
   ];
 
-  // Traditional Roman Saint / Commemoration for every day of the year (365 days)
   const DAILY_ROMAN_SAINTS = {
     "01-01": "Circumcision of Our Lord / Octave of Christmas", "01-02": "Octave Day of St. Stephen", "01-03": "Octave Day of St. John", "01-04": "Octave Day of Holy Innocents",
     "01-05": "St. Telesphorus, Pope & Martyr", "01-06": "Epiphany of Our Lord", "01-07": "Within the Octave of Epiphany", "01-08": "Within the Octave of Epiphany",
@@ -1035,7 +1135,7 @@
         rank: "1962 Ordo / Saint",
         litColor: "White",
         order: "roman",
-        orderLabel: "1962 Roman Missal",
+        orderLabel: "1962 Roman / SSPX",
         bio: `Traditional Roman liturgical observance for ${dailySaint} (${mmdd}).`
       });
     }
@@ -1059,7 +1159,7 @@
         rank: "Ember Fast",
         litColor: "Violet",
         order: "roman",
-        orderLabel: "1962 Roman & All Traditional Orders",
+        orderLabel: "1962 Roman / SSPX",
         bio: "Seasonal Ember Day of fasting, abstinence, and prayer for vocations and holy ordinations across the Roman, Dominican, Franciscan, Carmelite, and Benedictine traditions."
       });
     }
@@ -1067,7 +1167,8 @@
     const isLent = dateObj > ashWed && dateObj < easter;
     const isAdvent = dateObj.getMonth() === 11 && dateObj.getDate() < 25;
     const isPaschal = dateObj > easter && dateObj < pentecost;
-    const seasonColor = entries.length ? entries[0].litColor : ((isLent || isAdvent || (dateObj >= septuagesima && dateObj < ashWed)) ? "Violet" : isPaschal ? "White" : "Green");
+    const hasMajorFeast = entries.length > 1;
+    const seasonColor = hasMajorFeast ? entries[1].litColor : ((isLent || isAdvent || (dateObj >= septuagesima && dateObj < ashWed)) ? "Violet" : isPaschal ? "White" : "Green");
 
     const dow = dateObj.getDay();
     let rule = "Standard Liturgical Observance";
@@ -1094,7 +1195,6 @@
   let calViewMode = "day";
   let calViewDate = new Date();
   let selectedCalDate = new Date();
-  let selectedSaintEntry = null;
   let FULL_DR_CACHE = null;
   const DR_SOURCE_URL = "https://raw.githubusercontent.com/xxruyle/Bible-DouayRheims/master/EntireBible-DR.json";
 
@@ -1249,7 +1349,6 @@
     if (tabName === "calendar") {
       calViewMode = "day";
       document.getElementById("calViewModeSelect").value = "day";
-      selectedSaintEntry = null;
       drawCalendar();
     }
     if (tabName === "dashboard") renderDashboard();
@@ -1450,7 +1549,6 @@
 
   function changeCalViewMode(newMode) {
     calViewMode = newMode;
-    selectedSaintEntry = null;
     drawCalendar();
   }
 
@@ -1465,16 +1563,47 @@
       calViewDate = new Date(calViewDate.getFullYear(), calViewDate.getMonth() + delta, 1);
       selectedCalDate = new Date(calViewDate.getFullYear(), calViewDate.getMonth(), 1);
     }
-    selectedSaintEntry = null;
     drawCalendar();
   }
 
-  function selectSaintToRead(y, m, d, entryIdx) {
-    selectedCalDate = new Date(y, m, d);
-    const info = getDayEntries(selectedCalDate);
-    selectedSaintEntry = info.entries[entryIdx] || null;
-    renderSelectedCalDetail();
+  function openSaintPopup(y, m, d, entryIdx) {
+    const dObj = new Date(y, m, d);
+    selectedCalDate = dObj;
+    const info = getDayEntries(dObj);
+    const entry = info.entries[entryIdx] || info.entries[0];
+    if (!entry) return;
+
+    const orderKey = entry.order || "roman";
+    const modalCard = document.getElementById("saintModalCard");
+    const orderTag = document.getElementById("saintModalOrderTag");
+
+    modalCard.className = `modal-card modal-ord-${orderKey}`;
+    orderTag.className = `modal-order-tag ord-${orderKey}`;
+    orderTag.textContent = entry.orderLabel || "1962 Roman / SSPX";
+
+    document.getElementById("saintModalDateLine").textContent = dObj.toLocaleDateString("en-US", {
+      weekday: "long", month: "long", day: "numeric", year: "numeric"
+    });
+    document.getElementById("saintModalTitle").textContent = entry.name;
+    document.getElementById("saintModalRankLine").textContent = `Rank: ${entry.rank} • Vestments: ${entry.litColor}`;
+    document.getElementById("saintModalBio").textContent = entry.bio || "Traditional Catholic commemoration honored in the liturgical calendar.";
+
+    document.getElementById("saintModalBackdrop").classList.remove("hidden");
   }
+
+  function closeSaintModal() {
+    document.getElementById("saintModalBackdrop").classList.add("hidden");
+  }
+
+  function handleModalBackdropClick(e) {
+    if (e.target && e.target.id === "saintModalBackdrop") {
+      closeSaintModal();
+    }
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeSaintModal();
+  });
 
   function drawCalendar() {
     const container = document.getElementById("calViewContainer");
@@ -1485,7 +1614,7 @@
       const info = getDayEntries(selectedCalDate);
       const y = selectedCalDate.getFullYear(), m = selectedCalDate.getMonth(), d = selectedCalDate.getDate();
       const btnsHtml = info.entries.map((e, idx) => `
-        <button type="button" class="saint-select-btn ord-${e.order}" onclick="selectSaintToRead(${y}, ${m}, ${d}, ${idx})">
+        <button type="button" class="saint-select-btn ord-${e.order}" onclick="openSaintPopup(${y}, ${m}, ${d}, ${idx})">
           <span>${e.name} <small style="font-weight:500; opacity:0.92;">(${e.orderLabel} • ${e.rank})</small></span>
           <span>Read &rarr;</span>
         </button>
@@ -1494,7 +1623,7 @@
       container.innerHTML = `
         <div class="day-view-card">
           <strong>${selectedCalDate.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })}</strong>
-          <p style="font-size:0.85rem; color:var(--muted); margin-top:0.2rem;">Click any saint or observance below to read about them:</p>
+          <p style="font-size:0.85rem; color:var(--muted); margin-top:0.2rem;">Click Read on any saint or feast to open their pop-up reading:</p>
           <div class="saint-btn-list">${btnsHtml}</div>
         </div>
       `;
@@ -1514,7 +1643,7 @@
         const info = getDayEntries(dObj);
         const isSel = isSameYMD(dObj, selectedCalDate);
         const dotBg = LIT_COLORS[info.seasonColor] || "#236b38";
-        const pillsHtml = info.entries.map((e, eIdx) => `<span class="feast-pill ord-${e.order}" onclick="event.stopPropagation(); selectSaintToRead(${y}, ${m}, ${day}, ${eIdx})">${e.name}</span>`).join("");
+        const pillsHtml = info.entries.map((e, eIdx) => `<span class="feast-pill ord-${e.order}" onclick="event.stopPropagation(); openSaintPopup(${y}, ${m}, ${day}, ${eIdx})">${e.name}</span>`).join("");
 
         html += `
           <button type="button" class="day-box ${isSel ? "active" : ""}" onclick="selectCalendarDay(${y}, ${m}, ${day})">
@@ -1529,7 +1658,6 @@
       return;
     }
 
-    // Month View
     const y = calViewDate.getFullYear();
     const m = calViewDate.getMonth();
     heading.textContent = calViewDate.toLocaleDateString("en-US", { month: "long", year: "numeric" });
@@ -1545,7 +1673,7 @@
       const info = getDayEntries(dObj);
       const isSel = isSameYMD(dObj, selectedCalDate);
       const dotBg = LIT_COLORS[info.seasonColor] || "#236b38";
-      const pillsHtml = info.entries.map((e, eIdx) => `<span class="feast-pill ord-${e.order}" onclick="event.stopPropagation(); selectSaintToRead(${y}, ${m}, ${day}, ${eIdx})">${e.name}</span>`).join("");
+      const pillsHtml = info.entries.map((e, eIdx) => `<span class="feast-pill ord-${e.order}" onclick="event.stopPropagation(); openSaintPopup(${y}, ${m}, ${day}, ${eIdx})">${e.name}</span>`).join("");
 
       html += `
         <button type="button" class="day-box ${isSel ? "active" : ""}" onclick="selectCalendarDay(${y}, ${m}, ${day})">
@@ -1561,7 +1689,6 @@
 
   function selectCalendarDay(y, m, d) {
     selectedCalDate = new Date(y, m, d);
-    selectedSaintEntry = null;
     drawCalendar();
   }
 
@@ -1570,26 +1697,14 @@
     const dateLabel = selectedCalDate.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
     const y = selectedCalDate.getFullYear(), m = selectedCalDate.getMonth(), d = selectedCalDate.getDate();
 
-    const activeSaint = selectedSaintEntry || info.entries[0] || null;
-    const saintBioHtml = activeSaint
-      ? `
-        <div class="saint-bio-box">
-          <span class="badge">${activeSaint.orderLabel} • ${activeSaint.rank} • Vestments: ${activeSaint.litColor}</span>
-          <h4 style="margin-top:0.2rem;">${activeSaint.name}</h4>
-          <p style="margin-top:0.35rem; font-size:0.9rem;">${activeSaint.bio || "Traditional Catholic commemoration honored in the liturgical calendar."}</p>
-        </div>
-      `
-      : "";
-
     const listHtml = info.entries.map((e, idx) => `
-      <button type="button" class="btn ghost" style="padding:0.35rem 0.65rem; font-size:0.78rem; margin-right:0.35rem; margin-top:0.35rem;" onclick="selectSaintToRead(${y}, ${m}, ${d}, ${idx})">${e.name}</button>
+      <button type="button" class="btn ord-${e.order}" style="padding:0.38rem 0.7rem; font-size:0.78rem; margin-right:0.35rem; margin-top:0.35rem;" onclick="openSaintPopup(${y}, ${m}, ${d}, ${idx})">${e.name} &rarr;</button>
     `).join("");
 
     document.getElementById("calDayDetail").innerHTML = `
       <span class="badge">Vestments: ${info.seasonColor} • ${info.rule}</span>
       <h3>${dateLabel}</h3>
-      <div style="margin-top:0.35rem;">${listHtml}</div>
-      ${saintBioHtml}
+      <div style="margin-top:0.45rem;">${listHtml}</div>
     `;
   }
 
