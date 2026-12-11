@@ -49,6 +49,7 @@
       line-height: 1.65;
       min-height: 100vh;
       display: flex;
+      overflow-x: hidden;
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
@@ -112,7 +113,7 @@
       color: #fff;
     }
 
-    .main-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .main-wrap { flex: 1; min-width: 0; max-width: 100%; display: flex; flex-direction: column; overflow-x: hidden; }
     .topbar {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -145,7 +146,7 @@
     }
     .lang-btn.active { background: var(--crimson); color: #fff; }
 
-    main { display: block; padding: 1.5rem; max-width: 1140px; width: 100%; margin: 0 auto; }
+    main { display: block; padding: 1.5rem; max-width: 1140px; width: 100%; margin: 0 auto; min-width: 0; }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -153,6 +154,8 @@
       padding: 1.35rem;
       margin-bottom: 1.25rem;
       box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+      min-width: 0;
+      max-width: 100%;
     }
     .reader-top {
       display: flex;
@@ -291,9 +294,17 @@
     }
     .saint-select-btn:hover { opacity: 0.92; }
 
-    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; font-family: system-ui, sans-serif; }
-    .dow { text-align: center; font-size: 0.74rem; font-weight: 700; color: var(--muted); padding: 0.35rem 0; }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 5px;
+      width: 100%;
+      font-family: system-ui, sans-serif;
+    }
+    .dow { text-align: center; font-size: 0.74rem; font-weight: 700; color: var(--muted); padding: 0.35rem 0; min-width: 0; }
     .day-box {
+      min-width: 0;
+      width: 100%;
       min-height: 98px;
       background: var(--bg);
       border: 1px solid var(--border);
@@ -305,20 +316,37 @@
       gap: 3px;
       text-align: left;
       color: var(--ink);
+      overflow: hidden;
     }
     .day-box.empty { background: transparent; border: none; cursor: default; }
     .day-box.active { border: 2px solid var(--gold); background: var(--surface); }
     .day-head { display: flex; justify-content: space-between; align-items: center; width: 100%; }
     .day-num { font-weight: 700; font-size: 0.84rem; }
-    .color-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; border: 1px solid rgba(0,0,0,0.35); }
+    .color-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; border: 1px solid rgba(0,0,0,0.35); flex-shrink: 0; }
 
     .feast-pill {
       display: block;
       width: 100%;
+      max-width: 100%;
       font-size: 0.63rem;
       font-weight: 600;
       line-height: 1.2;
       color: #fff;
+      padding: 2px 4px;
+      border-radius: 3px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .fri-abst-pill {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      font-size: 0.6rem;
+      font-weight: 700;
+      line-height: 1.15;
+      color: #fff;
+      background: #3b2f63;
       padding: 2px 4px;
       border-radius: 3px;
       overflow: hidden;
@@ -388,7 +416,7 @@
     .modal-ord-franciscan .modal-title { color: var(--ord-fran); }
     .modal-ord-carmelite .modal-title { color: var(--ord-carm); }
     .modal-ord-benedictine .modal-title { color: var(--ord-ben); }
-    body.dark-theme .modal-card[class*="modal-ord-"] .modal-title { color: var(--f4ede2, #f4ede2); }
+    body.dark-theme .modal-card[class*="modal-ord-"] .modal-title { color: #f4ede2; }
 
     .modal-close-x {
       background: var(--surface-warm);
@@ -464,7 +492,7 @@
       .nav-item.active { border-top-color: var(--gold); }
       .bilingual-row { grid-template-columns: 1fr; }
       .day-box { min-height: 62px; }
-      .feast-pill { font-size: 0.58rem; padding: 1px 2px; }
+      .feast-pill, .fri-abst-pill { font-size: 0.56rem; padding: 1px 2px; }
     }
   </style>
 </head>
@@ -1171,24 +1199,27 @@
     const seasonColor = hasMajorFeast ? entries[1].litColor : ((isLent || isAdvent || (dateObj >= septuagesima && dateObj < ashWed)) ? "Violet" : isPaschal ? "White" : "Green");
 
     const dow = dateObj.getDay();
+    const isFriday = dow === 5;
     let rule = "Standard Liturgical Observance";
     if (isSameYMD(dateObj, ashWed) || isSameYMD(dateObj, goodFri)) {
-      rule = "1962 Fast & Complete Abstinence (Abstinence ages 7+; Fast ages 21–59) + All Traditional Orders";
+      rule = "Abstinence From Meat + Fast (1962 Roman & All Traditional Orders)";
+    } else if (isEmberDay && isFriday) {
+      rule = "Abstinence From Meat + Ember Fast (Every Friday + Ember Day)";
     } else if (isEmberDay) {
-      rule = "Ember Day Fast & Abstinence (1962 Roman + Dominican, Franciscan, Carmelite & Benedictine)";
+      rule = "Ember Day Fast & Abstinence (1962 Roman + Traditional Orders)";
     } else if (isLent && dow === 0) {
       rule = "Lenten Sunday (No fast on Sundays; traditional meatless Lenten discipline)";
-    } else if (isLent && dow === 5) {
-      rule = "Lenten Friday: 1962 Fast & Complete Abstinence + Traditional Orders Penitential Friday";
+    } else if (isLent && isFriday) {
+      rule = "Abstinence From Meat + Lenten Fast (Every Friday & Lent)";
     } else if (isLent) {
-      rule = "Lenten Weekday: 1962 Fast & Partial Abstinence (meat at principal meal only) + Orders Lenten penance";
-    } else if (dow === 5) {
-      rule = "Traditional Friday Abstinence (No meat — 1962 Roman + Dominican, Franciscan, Carmelite & Benedictine)";
+      rule = "Lenten Weekday: 1962 Fast & Partial Abstinence (meat at principal meal only)";
+    } else if (isFriday) {
+      rule = "Abstinence From Meat (Every Friday Throughout the Year)";
     } else if (dow === 0) {
       rule = "Sunday Mass Obligation";
     }
 
-    return { entries, seasonColor, rule, dailySaint };
+    return { entries, seasonColor, rule, dailySaint, isFriday };
   }
 
   let completedIds = [];
@@ -1581,9 +1612,10 @@
     orderTag.className = `modal-order-tag ord-${orderKey}`;
     orderTag.textContent = entry.orderLabel || "1962 Roman / SSPX";
 
+    const fridayNote = info.isFriday ? " • Abstinence From Meat" : "";
     document.getElementById("saintModalDateLine").textContent = dObj.toLocaleDateString("en-US", {
       weekday: "long", month: "long", day: "numeric", year: "numeric"
-    });
+    }) + fridayNote;
     document.getElementById("saintModalTitle").textContent = entry.name;
     document.getElementById("saintModalRankLine").textContent = `Rank: ${entry.rank} • Vestments: ${entry.litColor}`;
     document.getElementById("saintModalBio").textContent = entry.bio || "Traditional Catholic commemoration honored in the liturgical calendar.";
@@ -1604,6 +1636,27 @@
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") closeSaintModal();
   });
+
+  const DOW_HEADERS_HTML = `
+    <div class="dow">Sun</div><div class="dow">Mon</div><div class="dow">Tue</div>
+    <div class="dow">Wed</div><div class="dow">Thu</div><div class="dow">Fri</div><div class="dow">Sat</div>
+  `;
+
+  function buildDayCellHtml(dObj, isSelected) {
+    const y = dObj.getFullYear(), m = dObj.getMonth(), day = dObj.getDate();
+    const info = getDayEntries(dObj);
+    const dotBg = LIT_COLORS[info.seasonColor] || "#236b38";
+    const pillsHtml = info.entries.map((e, eIdx) => `<span class="feast-pill ord-${e.order}" onclick="event.stopPropagation(); openSaintPopup(${y}, ${m}, ${day}, ${eIdx})">${e.name}</span>`).join("");
+    const fridayPillHtml = info.isFriday ? `<span class="fri-abst-pill">Abstinence From Meat</span>` : "";
+
+    return `
+      <button type="button" class="day-box ${isSelected ? "active" : ""}" onclick="selectCalendarDay(${y}, ${m}, ${day})">
+        <div class="day-head"><span class="day-num">${day}</span><span class="color-dot" style="background:${dotBg};" title="Vestment Color: ${info.seasonColor}"></span></div>
+        ${fridayPillHtml}
+        ${pillsHtml}
+      </button>
+    `;
+  }
 
   function drawCalendar() {
     const container = document.getElementById("calViewContainer");
@@ -1636,54 +1689,40 @@
       const endOfWeek = shiftDays(startOfWeek, 6);
       heading.textContent = `${startOfWeek.toLocaleDateString("en-US", { month: "short", day: "numeric" })} – ${endOfWeek.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`;
 
-      let html = `<div class="cal-grid"><div class="dow">Sun</div><div class="dow">Mon</div><div class="dow">Tue</div><div class="dow">Wed</div><div class="dow">Thu</div><div class="dow">Fri</div><div class="dow">Sat</div></div><div class="cal-grid">`;
+      let cellsHtml = "";
       for (let i = 0; i < 7; i++) {
         const dObj = shiftDays(startOfWeek, i);
-        const y = dObj.getFullYear(), m = dObj.getMonth(), day = dObj.getDate();
-        const info = getDayEntries(dObj);
-        const isSel = isSameYMD(dObj, selectedCalDate);
-        const dotBg = LIT_COLORS[info.seasonColor] || "#236b38";
-        const pillsHtml = info.entries.map((e, eIdx) => `<span class="feast-pill ord-${e.order}" onclick="event.stopPropagation(); openSaintPopup(${y}, ${m}, ${day}, ${eIdx})">${e.name}</span>`).join("");
-
-        html += `
-          <button type="button" class="day-box ${isSel ? "active" : ""}" onclick="selectCalendarDay(${y}, ${m}, ${day})">
-            <div class="day-head"><span class="day-num">${m + 1}/${day}</span><span class="color-dot" style="background:${dotBg};" title="Vestment Color: ${info.seasonColor}"></span></div>
-            ${pillsHtml}
-          </button>
-        `;
+        cellsHtml += buildDayCellHtml(dObj, isSameYMD(dObj, selectedCalDate));
       }
-      html += `</div>`;
-      container.innerHTML = html;
+
+      container.innerHTML = `
+        <div class="cal-grid" style="margin-bottom:4px;">${DOW_HEADERS_HTML}</div>
+        <div class="cal-grid">${cellsHtml}</div>
+      `;
       renderSelectedCalDetail();
       return;
     }
 
+    // Month View
     const y = calViewDate.getFullYear();
     const m = calViewDate.getMonth();
     heading.textContent = calViewDate.toLocaleDateString("en-US", { month: "long", year: "numeric" });
 
     const firstDow = new Date(y, m, 1).getDay();
     const daysInMonth = new Date(y, m + 1, 0).getDate();
-    let html = `<div class="cal-grid"><div class="dow">Sun</div><div class="dow">Mon</div><div class="dow">Tue</div><div class="dow">Wed</div><div class="dow">Thu</div><div class="dow">Fri</div><div class="dow">Sat</div></div><div class="cal-grid">`;
+    let cellsHtml = "";
 
-    for (let i = 0; i < firstDow; i++) html += `<div class="day-box empty"></div>`;
+    for (let i = 0; i < firstDow; i++) cellsHtml += `<div class="day-box empty"></div>`;
 
     for (let day = 1; day <= daysInMonth; day++) {
       const dObj = new Date(y, m, day);
-      const info = getDayEntries(dObj);
-      const isSel = isSameYMD(dObj, selectedCalDate);
-      const dotBg = LIT_COLORS[info.seasonColor] || "#236b38";
-      const pillsHtml = info.entries.map((e, eIdx) => `<span class="feast-pill ord-${e.order}" onclick="event.stopPropagation(); openSaintPopup(${y}, ${m}, ${day}, ${eIdx})">${e.name}</span>`).join("");
-
-      html += `
-        <button type="button" class="day-box ${isSel ? "active" : ""}" onclick="selectCalendarDay(${y}, ${m}, ${day})">
-          <div class="day-head"><span class="day-num">${day}</span><span class="color-dot" style="background:${dotBg};" title="Vestment Color: ${info.seasonColor}"></span></div>
-          ${pillsHtml}
-        </button>
-      `;
+      cellsHtml += buildDayCellHtml(dObj, isSameYMD(dObj, selectedCalDate));
     }
-    html += `</div>`;
-    container.innerHTML = html;
+
+    container.innerHTML = `
+      <div class="cal-grid" style="margin-bottom:4px;">${DOW_HEADERS_HTML}</div>
+      <div class="cal-grid">${cellsHtml}</div>
+    `;
     renderSelectedCalDetail();
   }
 
