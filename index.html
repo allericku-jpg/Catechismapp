@@ -1,5 +1,4 @@
-
-     <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -213,12 +212,26 @@
 
     .scripture-box {
       margin-top: 1rem;
-      padding: 1rem;
+      padding: 1.1rem;
       border-radius: 8px;
       background: var(--bg);
       border: 1px solid var(--border);
       border-left: 4px solid var(--crimson);
-      font-size: 0.94rem;
+      font-size: 0.95rem;
+      max-height: 420px;
+      overflow-y: auto;
+    }
+    .chapter-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      margin-top: 0.75rem;
+      padding: 0.65rem 0.85rem;
+      background: var(--surface-warm);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: system-ui, sans-serif;
     }
 
     .quiz-q { padding: 0.95rem 0; border-top: 1px solid var(--border); font-family: system-ui, sans-serif; }
@@ -398,7 +411,7 @@
             <option value="Baltimore Catechism No. 3">Baltimore Catechism No. 3 (Lessons 1–37)</option>
             <option value="Baltimore Catechism No. 4">Baltimore Catechism No. 4 — Kinkead (Lessons 1–37)</option>
             <option value="Roman Catechism">Roman Catechism — Council of Trent (All 39 Chapters)</option>
-            <option value="Douay-Rheims Bible">Douay-Rheims Bible</option>
+            <option value="Douay-Rheims Bible">Douay-Rheims Bible — All 73 Books (1,334 Chapters)</option>
           </select>
           <input type="text" id="catLessonSearch" oninput="renderAcademy()" placeholder="Search by lesson, chapter, topic, or book name..." />
         </div>
@@ -537,25 +550,25 @@
     const n = i + 1;
     const fullEn = `[First Communion Foundation — Lesson ${n} of 33] ${t.en}`;
     const label = `BC 1 • Lesson ${n}: ${t.topic}`;
-    ACADEMY_ITEMS.push({ id: `bc1-${n}`, category: "Baltimore Catechism No. 1", title: label, summaryEn: fullEn, summaryLa: t.la, scriptureRef: "", quiz: buildReviewQuestions(`[BC 1 • L${n}] ${t.q}`, t.opts, t.ans, t.why, label, fullEn) });
+    ACADEMY_ITEMS.push({ id: `bc1-${n}`, category: "Baltimore Catechism No. 1", title: label, summaryEn: fullEn, summaryLa: t.la, quiz: buildReviewQuestions(`[BC 1 • L${n}] ${t.q}`, t.opts, t.ans, t.why, label, fullEn) });
   });
 
   BC37_TOPICS.forEach((t) => {
     const fullEn = `[Confirmation Standard — Lesson ${t.num} of 37] ${t.en}`;
     const label = `BC 2 • Lesson ${t.num}: ${t.topic}`;
-    ACADEMY_ITEMS.push({ id: `bc2-${t.num}`, category: "Baltimore Catechism No. 2", title: label, summaryEn: fullEn, summaryLa: t.la, scriptureRef: "", quiz: buildReviewQuestions(`[BC 2 • L${t.num}] ${t.q}`, t.opts, t.ans, t.why, label, fullEn) });
+    ACADEMY_ITEMS.push({ id: `bc2-${t.num}`, category: "Baltimore Catechism No. 2", title: label, summaryEn: fullEn, summaryLa: t.la, quiz: buildReviewQuestions(`[BC 2 • L${t.num}] ${t.q}`, t.opts, t.ans, t.why, label, fullEn) });
   });
 
   BC37_TOPICS.forEach((t) => {
     const fullEn = `[Adult Convert & Post-Confirmation — Lesson ${t.num} of 37] ${t.en} Supported by Sacred Scripture and the constant teaching of the Church.`;
     const label = `BC 3 • Lesson ${t.num}: ${t.topic}`;
-    ACADEMY_ITEMS.push({ id: `bc3-${t.num}`, category: "Baltimore Catechism No. 3", title: label, summaryEn: fullEn, summaryLa: t.la, scriptureRef: "", quiz: buildReviewQuestions(`[BC 3 • L${t.num}] ${t.q}`, t.opts, t.ans, t.why, label, fullEn) });
+    ACADEMY_ITEMS.push({ id: `bc3-${t.num}`, category: "Baltimore Catechism No. 3", title: label, summaryEn: fullEn, summaryLa: t.la, quiz: buildReviewQuestions(`[BC 3 • L${t.num}] ${t.q}`, t.opts, t.ans, t.why, label, fullEn) });
   });
 
   BC37_TOPICS.forEach((t) => {
     const fullEn = `[Dogmatic & Theological Commentary — Lesson ${t.num} of 37] ${t.en} Fr. Kinkead's explanation expounds the precise theological distinctions, scriptural proofs, and practical moral applications of this doctrine.`;
     const label = `BC 4 (Kinkead) • Lesson ${t.num}: ${t.topic}`;
-    ACADEMY_ITEMS.push({ id: `bc4-${t.num}`, category: "Baltimore Catechism No. 4", title: label, summaryEn: fullEn, summaryLa: t.la, scriptureRef: "", quiz: buildReviewQuestions(`[BC 4 • L${t.num}] ${t.q}`, t.opts, t.ans, t.why, label, fullEn) });
+    ACADEMY_ITEMS.push({ id: `bc4-${t.num}`, category: "Baltimore Catechism No. 4", title: label, summaryEn: fullEn, summaryLa: t.la, quiz: buildReviewQuestions(`[BC 4 • L${t.num}] ${t.q}`, t.opts, t.ans, t.why, label, fullEn) });
   });
 
   const FULL_ROMAN_CATECHISM = [
@@ -600,83 +613,83 @@
 
   FULL_ROMAN_CATECHISM.forEach((rc, i) => {
     const label = `${rc.title} (${i + 1} of ${FULL_ROMAN_CATECHISM.length})`;
-    ACADEMY_ITEMS.push({ id: rc.id, category: "Roman Catechism", title: label, summaryEn: rc.en, summaryLa: rc.la, scriptureRef: "", quiz: buildReviewQuestions(rc.q, rc.opts, rc.ans, rc.why, label, rc.en) });
+    ACADEMY_ITEMS.push({ id: rc.id, category: "Roman Catechism", title: label, summaryEn: rc.en, summaryLa: rc.la, quiz: buildReviewQuestions(rc.q, rc.opts, rc.ans, rc.why, label, rc.en) });
   });
 
   const ALL_73_BOOKS = [
-    { num: 1, testament: "Old Testament", name: "Genesis", chapters: 50, note: "Creation, Fall, Patriarchs, and Joseph." },
-    { num: 2, testament: "Old Testament", name: "Exodus", chapters: 40, note: "Deliverance from Egypt, Passover, and Mount Sinai." },
-    { num: 3, testament: "Old Testament", name: "Leviticus", chapters: 27, note: "Priesthood, sacrifices, and holiness laws." },
-    { num: 4, testament: "Old Testament", name: "Numbers", chapters: 36, note: "Journeyings in the desert toward the Promised Land." },
-    { num: 5, testament: "Old Testament", name: "Deuteronomy", chapters: 34, note: "Renewal of the Covenant and the Law before entering Canaan." },
-    { num: 6, testament: "Old Testament", name: "Josue", chapters: 24, note: "Conquest and division of the Promised Land." },
-    { num: 7, testament: "Old Testament", name: "Judges", chapters: 21, note: "Cycle of sin, oppression, repentance, and deliverance." },
-    { num: 8, testament: "Old Testament", name: "Ruth", chapters: 4, note: "Faithfulness of Ruth in the lineage of David and Christ." },
-    { num: 9, testament: "Old Testament", name: "1 Kings (1 Samuel)", chapters: 31, note: "Samuel the prophet, Saul, and young David." },
-    { num: 10, testament: "Old Testament", name: "2 Kings (2 Samuel)", chapters: 24, note: "Reign of King David and the covenant promise." },
-    { num: 11, testament: "Old Testament", name: "3 Kings (1 Kings)", chapters: 22, note: "Solomon's Temple and division of the kingdom." },
-    { num: 12, testament: "Old Testament", name: "4 Kings (2 Kings)", chapters: 25, note: "Elijah, Eliseus, kings of Israel and Juda, and exile." },
-    { num: 13, testament: "Old Testament", name: "1 Paralipomenon (1 Chronicles)", chapters: 29, note: "Genealogies and David's preparation for Temple worship." },
-    { num: 14, testament: "Old Testament", name: "2 Paralipomenon (2 Chronicles)", chapters: 36, note: "Solomon and the kings of Juda through the Babylonian exile." },
-    { num: 15, testament: "Old Testament", name: "1 Esdras (Ezra)", chapters: 10, note: "Return from exile and rebuilding of the Temple." },
-    { num: 16, testament: "Old Testament", name: "Nehemias (2 Esdras)", chapters: 13, note: "Rebuilding the walls of Jerusalem and restoring the Law." },
-    { num: 17, testament: "Old Testament", name: "Tobias (Tobit)", chapters: 14, note: "Deuterocanonical book of prayer, almsgiving, and Raphael's guidance." },
-    { num: 18, testament: "Old Testament", name: "Judith", chapters: 16, note: "Deuterocanonical book of pious trust and deliverance." },
-    { num: 19, testament: "Old Testament", name: "Esther", chapters: 16, note: "Queen Esther's intercession for her people (including Greek additions)." },
-    { num: 20, testament: "Old Testament", name: "Job", chapters: 42, note: "Patient endurance and trust in God amid suffering." },
-    { num: 21, testament: "Old Testament", name: "Psalms", chapters: 150, note: "Book of Psalms in traditional Vulgate/Douay-Rheims numbering." },
-    { num: 22, testament: "Old Testament", name: "Proverbs", chapters: 31, note: "Wisdom sayings for prudent and upright living." },
-    { num: 23, testament: "Old Testament", name: "Ecclesiastes", chapters: 12, note: "Vanity of earthly things and fear of God." },
-    { num: 24, testament: "Old Testament", name: "Canticle of Canticles", chapters: 8, note: "Mystical song of love between Christ and the Church/soul." },
-    { num: 25, testament: "Old Testament", name: "Wisdom", chapters: 19, note: "Deuterocanonical wisdom book praising divine wisdom and immortality." },
-    { num: 26, testament: "Old Testament", name: "Ecclesiasticus (Sirach)", chapters: 51, note: "Deuterocanonical book of practical, moral, and liturgical wisdom." },
-    { num: 27, testament: "Old Testament", name: "Isaias", chapters: 66, note: "Prophecies of the Emmanuel, the Suffering Servant, and the Messianic reign." },
-    { num: 28, testament: "Old Testament", name: "Jeremias", chapters: 52, note: "Prophet of the New Covenant written on the heart and fall of Jerusalem." },
-    { num: 29, testament: "Old Testament", name: "Lamentations", chapters: 5, note: "Elegies mourning the desolation of Jerusalem." },
-    { num: 30, testament: "Old Testament", name: "Baruch", chapters: 6, note: "Deuterocanonical prophetic book of repentance and wisdom (with Epistle of Jeremias)." },
-    { num: 31, testament: "Old Testament", name: "Ezechiel", chapters: 48, note: "Visions of God's glory, the valley of dry bones, and the restored Temple." },
-    { num: 32, testament: "Old Testament", name: "Daniel", chapters: 14, note: "Prophecies of kingdoms and Son of Man (including deuterocanonical sections)." },
-    { num: 33, testament: "Old Testament", name: "Osee (Hosea)", chapters: 14, note: "Faithful covenant love contrasted with spiritual infidelity." },
-    { num: 34, testament: "Old Testament", name: "Joel", chapters: 3, note: "Call to repentance and outpouring of the Spirit." },
-    { num: 35, testament: "Old Testament", name: "Amos", chapters: 9, note: "Call to justice and true worship." },
-    { num: 36, testament: "Old Testament", name: "Abdias (Obadiah)", chapters: 1, note: "Short prophecy on judgment and the Lord's kingdom." },
-    { num: 37, testament: "Old Testament", name: "Jonas (Jonah)", chapters: 4, note: "Mission to Ninive and sign of three days." },
-    { num: 38, testament: "Old Testament", name: "Micheas (Micah)", chapters: 7, note: "Prophecy of Bethlehem Ephrata as birthplace of the Ruler." },
-    { num: 39, testament: "Old Testament", name: "Nahum", chapters: 3, note: "Oracle against Ninive." },
-    { num: 40, testament: "Old Testament", name: "Habacuc", chapters: 3, note: "Faith amid trial: 'The just man liveth by his faith.'" },
-    { num: 41, testament: "Old Testament", name: "Sophonias (Zephaniah)", chapters: 3, note: "Day of the Lord and humble remnant." },
-    { num: 42, testament: "Old Testament", name: "Aggeus (Haggai)", chapters: 2, note: "Urging completion of the Temple." },
-    { num: 43, testament: "Old Testament", name: "Zacharias (Zechariah)", chapters: 14, note: "Messianic visions of the humble King and pierced side." },
-    { num: 44, testament: "Old Testament", name: "Malachias (Malachi)", chapters: 4, note: "Prophecy of the pure oblation offered in every place (Malachias 1:11)." },
-    { num: 45, testament: "Old Testament", name: "1 Machabees", chapters: 16, note: "Deuterocanonical history of faithful resistance under Judas Machabeus." },
-    { num: 46, testament: "Old Testament", name: "2 Machabees", chapters: 15, note: "Deuterocanonical history testifying to resurrection and prayers for the dead." },
-    { num: 47, testament: "New Testament", name: "St. Matthew", chapters: 28, note: "Gospel presenting Jesus as Messiah, New Lawgiver, and Founder of the Church." },
-    { num: 48, testament: "New Testament", name: "St. Mark", chapters: 16, note: "Concise Gospel emphasizing Christ's mighty works and Passion." },
-    { num: 49, testament: "New Testament", name: "St. Luke", chapters: 24, note: "Gospel of mercy, prayer, infancy narratives, and universal salvation." },
-    { num: 50, testament: "New Testament", name: "St. John", chapters: 21, note: "Gospel of the Eternal Word, the Bread of Life, and the Good Shepherd." },
-    { num: 51, testament: "New Testament", name: "Acts of the Apostles", chapters: 28, note: "Pentecost, apostolic preaching, councils, and missionary journeys." },
-    { num: 52, testament: "New Testament", name: "Romans", chapters: 16, note: "St. Paul's teaching on sin, grace, justification, and life in Christ." },
-    { num: 53, testament: "New Testament", name: "1 Corinthians", chapters: 16, note: "Church unity, the Eucharist and unworthy reception, and charity." },
-    { num: 54, testament: "New Testament", name: "2 Corinthians", chapters: 13, note: "Apostolic ministry, weakness made strong in grace, and consolation." },
-    { num: 55, testament: "New Testament", name: "Galatians", chapters: 6, note: "Freedom in Christ and faith working through charity." },
-    { num: 56, testament: "New Testament", name: "Ephesians", chapters: 6, note: "Christ as Head of the Church, His Mystical Body, and spiritual armor." },
-    { num: 57, testament: "New Testament", name: "Philippians", chapters: 4, note: "Joy in Christ and mind of humility." },
-    { num: 58, testament: "New Testament", name: "Colossians", chapters: 4, note: "Supremacy of Christ over all creation." },
-    { num: 59, testament: "New Testament", name: "1 Thessalonians", chapters: 5, note: "Sanctification, holiness, and hope in Christ's coming." },
-    { num: 60, testament: "New Testament", name: "2 Thessalonians", chapters: 3, note: "Holding fast to apostolic traditions taught by word or epistle." },
-    { num: 61, testament: "New Testament", name: "1 Timothy", chapters: 6, note: "Pastoral care, order in the Church, and the Church as pillar of truth." },
-    { num: 62, testament: "New Testament", name: "2 Timothy", chapters: 4, note: "Guarding the deposit of faith and enduring hardship for the Gospel." },
-    { num: 63, testament: "New Testament", name: "Titus", chapters: 3, note: "Sound doctrine, good works, and regeneration through Baptism." },
-    { num: 64, testament: "New Testament", name: "Philemon", chapters: 1, note: "Christian charity and brotherhood in Christ." },
-    { num: 65, testament: "New Testament", name: "Hebrews", chapters: 13, note: "Christ's eternal High Priesthood after the order of Melchisedech." },
-    { num: 66, testament: "New Testament", name: "St. James", chapters: 5, note: "Living faith shown by good works, prayer, and anointing of the sick." },
-    { num: 67, testament: "New Testament", name: "1 Peter", chapters: 5, note: "Living hope, holiness, and following Christ's example in suffering." },
-    { num: 68, testament: "New Testament", name: "2 Peter", chapters: 3, note: "True interpretation of prophecy and growth in grace and knowledge." },
-    { num: 69, testament: "New Testament", name: "1 John", chapters: 5, note: "Fellowship with God, light, love of brethren, and sin not unto death." },
-    { num: 70, testament: "New Testament", name: "2 John", chapters: 1, note: "Walking in truth and charity." },
-    { num: 71, testament: "New Testament", name: "3 John", chapters: 1, note: "Hospitality and faithfulness to the truth." },
-    { num: 72, testament: "New Testament", name: "St. Jude", chapters: 1, note: "Contending earnestly for the faith once delivered to the saints." },
-    { num: 73, testament: "New Testament", name: "Apocalypse (Revelation)", chapters: 22, note: "Liturgical visions of the Lamb, triumph of grace, and New Jerusalem." }
+    { num: 1, key: "Genesis", testament: "Old Testament", name: "Genesis", chapters: 50, note: "Creation, Fall, Patriarchs, and Joseph." },
+    { num: 2, key: "Exodus", testament: "Old Testament", name: "Exodus", chapters: 40, note: "Deliverance from Egypt, Passover, and Mount Sinai." },
+    { num: 3, key: "Leviticus", testament: "Old Testament", name: "Leviticus", chapters: 27, note: "Priesthood, sacrifices, and holiness laws." },
+    { num: 4, key: "Numbers", testament: "Old Testament", name: "Numbers", chapters: 36, note: "Journeyings in the desert toward the Promised Land." },
+    { num: 5, key: "Deuteronomy", testament: "Old Testament", name: "Deuteronomy", chapters: 34, note: "Renewal of the Covenant and the Law before entering Canaan." },
+    { num: 6, key: "Joshua", testament: "Old Testament", name: "Josue", chapters: 24, note: "Conquest and division of the Promised Land." },
+    { num: 7, key: "Judges", testament: "Old Testament", name: "Judges", chapters: 21, note: "Cycle of sin, oppression, repentance, and deliverance." },
+    { num: 8, key: "Ruth", testament: "Old Testament", name: "Ruth", chapters: 4, note: "Faithfulness of Ruth in the lineage of David and Christ." },
+    { num: 9, key: "1 Samuel", testament: "Old Testament", name: "1 Kings (1 Samuel)", chapters: 31, note: "Samuel the prophet, Saul, and young David." },
+    { num: 10, key: "2 Samuel", testament: "Old Testament", name: "2 Kings (2 Samuel)", chapters: 24, note: "Reign of King David and the covenant promise." },
+    { num: 11, key: "1 Kings", testament: "Old Testament", name: "3 Kings (1 Kings)", chapters: 22, note: "Solomon's Temple and division of the kingdom." },
+    { num: 12, key: "2 Kings", testament: "Old Testament", name: "4 Kings (2 Kings)", chapters: 25, note: "Elijah, Eliseus, kings of Israel and Juda, and exile." },
+    { num: 13, key: "1 Chronicles", testament: "Old Testament", name: "1 Paralipomenon (1 Chronicles)", chapters: 29, note: "Genealogies and David's preparation for Temple worship." },
+    { num: 14, key: "2 Chronicles", testament: "Old Testament", name: "2 Paralipomenon (2 Chronicles)", chapters: 36, note: "Solomon and the kings of Juda through the Babylonian exile." },
+    { num: 15, key: "Ezra", testament: "Old Testament", name: "1 Esdras (Ezra)", chapters: 10, note: "Return from exile and rebuilding of the Temple." },
+    { num: 16, key: "Nehemiah", testament: "Old Testament", name: "Nehemias (2 Esdras)", chapters: 13, note: "Rebuilding the walls of Jerusalem and restoring the Law." },
+    { num: 17, key: "Tobit", testament: "Old Testament", name: "Tobias (Tobit)", chapters: 14, note: "Deuterocanonical book of prayer, almsgiving, and Raphael's guidance." },
+    { num: 18, key: "Judith", testament: "Old Testament", name: "Judith", chapters: 16, note: "Deuterocanonical book of pious trust and deliverance." },
+    { num: 19, key: "Esther", testament: "Old Testament", name: "Esther", chapters: 16, note: "Queen Esther's intercession for her people (including Greek additions)." },
+    { num: 20, key: "Job", testament: "Old Testament", name: "Job", chapters: 42, note: "Patient endurance and trust in God amid suffering." },
+    { num: 21, key: "Psalms", testament: "Old Testament", name: "Psalms", chapters: 150, note: "Book of Psalms in traditional Vulgate/Douay-Rheims numbering." },
+    { num: 22, key: "Proverbs", testament: "Old Testament", name: "Proverbs", chapters: 31, note: "Wisdom sayings for prudent and upright living." },
+    { num: 23, key: "Ecclesiastes", testament: "Old Testament", name: "Ecclesiastes", chapters: 12, note: "Vanity of earthly things and fear of God." },
+    { num: 24, key: "Song of Solomon", testament: "Old Testament", name: "Canticle of Canticles", chapters: 8, note: "Mystical song of love between Christ and the Church/soul." },
+    { num: 25, key: "Wisdom", testament: "Old Testament", name: "Wisdom", chapters: 19, note: "Deuterocanonical wisdom book praising divine wisdom and immortality." },
+    { num: 26, key: "Sirach", testament: "Old Testament", name: "Ecclesiasticus (Sirach)", chapters: 51, note: "Deuterocanonical book of practical, moral, and liturgical wisdom." },
+    { num: 27, key: "Isaiah", testament: "Old Testament", name: "Isaias", chapters: 66, note: "Prophecies of the Emmanuel, the Suffering Servant, and the Messianic reign." },
+    { num: 28, key: "Jeremiah", testament: "Old Testament", name: "Jeremias", chapters: 52, note: "Prophet of the New Covenant written on the heart and fall of Jerusalem." },
+    { num: 29, key: "Lamentations", testament: "Old Testament", name: "Lamentations", chapters: 5, note: "Elegies mourning the desolation of Jerusalem." },
+    { num: 30, key: "Baruch", testament: "Old Testament", name: "Baruch", chapters: 6, note: "Deuterocanonical prophetic book of repentance and wisdom (with Epistle of Jeremias)." },
+    { num: 31, key: "Ezekiel", testament: "Old Testament", name: "Ezechiel", chapters: 48, note: "Visions of God's glory, the valley of dry bones, and the restored Temple." },
+    { num: 32, key: "Daniel", testament: "Old Testament", name: "Daniel", chapters: 14, note: "Prophecies of kingdoms and Son of Man (including deuterocanonical sections)." },
+    { num: 33, key: "Hosea", testament: "Old Testament", name: "Osee (Hosea)", chapters: 14, note: "Faithful covenant love contrasted with spiritual infidelity." },
+    { num: 34, key: "Joel", testament: "Old Testament", name: "Joel", chapters: 3, note: "Call to repentance and outpouring of the Spirit." },
+    { num: 35, key: "Amos", testament: "Old Testament", name: "Amos", chapters: 9, note: "Call to justice and true worship." },
+    { num: 36, key: "Obadiah", testament: "Old Testament", name: "Abdias (Obadiah)", chapters: 1, note: "Short prophecy on judgment and the Lord's kingdom." },
+    { num: 37, key: "Jonah", testament: "Old Testament", name: "Jonas (Jonah)", chapters: 4, note: "Mission to Ninive and sign of three days." },
+    { num: 38, key: "Micah", testament: "Old Testament", name: "Micheas (Micah)", chapters: 7, note: "Prophecy of Bethlehem Ephrata as birthplace of the Ruler." },
+    { num: 39, key: "Nahum", testament: "Old Testament", name: "Nahum", chapters: 3, note: "Oracle against Ninive." },
+    { num: 40, key: "Habakkuk", testament: "Old Testament", name: "Habacuc", chapters: 3, note: "Faith amid trial: 'The just man liveth by his faith.'" },
+    { num: 41, key: "Zephaniah", testament: "Old Testament", name: "Sophonias (Zephaniah)", chapters: 3, note: "Day of the Lord and humble remnant." },
+    { num: 42, key: "Haggai", testament: "Old Testament", name: "Aggeus (Haggai)", chapters: 2, note: "Urging completion of the Temple." },
+    { num: 43, key: "Zechariah", testament: "Old Testament", name: "Zacharias (Zechariah)", chapters: 14, note: "Messianic visions of the humble King and pierced side." },
+    { num: 44, key: "Malachi", testament: "Old Testament", name: "Malachias (Malachi)", chapters: 4, note: "Prophecy of the pure oblation offered in every place (Malachias 1:11)." },
+    { num: 45, key: "1 Maccabees", testament: "Old Testament", name: "1 Machabees", chapters: 16, note: "Deuterocanonical history of faithful resistance under Judas Machabeus." },
+    { num: 46, key: "2 Maccabees", testament: "Old Testament", name: "2 Machabees", chapters: 15, note: "Deuterocanonical history testifying to resurrection and prayers for the dead." },
+    { num: 47, key: "Matthew", testament: "New Testament", name: "St. Matthew", chapters: 28, note: "Gospel presenting Jesus as Messiah, New Lawgiver, and Founder of the Church." },
+    { num: 48, key: "Mark", testament: "New Testament", name: "St. Mark", chapters: 16, note: "Concise Gospel emphasizing Christ's mighty works and Passion." },
+    { num: 49, key: "Luke", testament: "New Testament", name: "St. Luke", chapters: 24, note: "Gospel of mercy, prayer, infancy narratives, and universal salvation." },
+    { num: 50, key: "John", testament: "New Testament", name: "St. John", chapters: 21, note: "Gospel of the Eternal Word, the Bread of Life, and the Good Shepherd." },
+    { num: 51, key: "Acts", testament: "New Testament", name: "Acts of the Apostles", chapters: 28, note: "Pentecost, apostolic preaching, councils, and missionary journeys." },
+    { num: 52, key: "Romans", testament: "New Testament", name: "Romans", chapters: 16, note: "St. Paul's teaching on sin, grace, justification, and life in Christ." },
+    { num: 53, key: "1 Corinthians", testament: "New Testament", name: "1 Corinthians", chapters: 16, note: "Church unity, the Eucharist and unworthy reception, and charity." },
+    { num: 54, key: "2 Corinthians", testament: "New Testament", name: "2 Corinthians", chapters: 13, note: "Apostolic ministry, weakness made strong in grace, and consolation." },
+    { num: 55, key: "Galatians", testament: "New Testament", name: "Galatians", chapters: 6, note: "Freedom in Christ and faith working through charity." },
+    { num: 56, key: "Ephesians", testament: "New Testament", name: "Ephesians", chapters: 6, note: "Christ as Head of the Church, His Mystical Body, and spiritual armor." },
+    { num: 57, key: "Philippians", testament: "New Testament", name: "Philippians", chapters: 4, note: "Joy in Christ and mind of humility." },
+    { num: 58, key: "Colossians", testament: "New Testament", name: "Colossians", chapters: 4, note: "Supremacy of Christ over all creation." },
+    { num: 59, key: "1 Thessalonians", testament: "New Testament", name: "1 Thessalonians", chapters: 5, note: "Sanctification, holiness, and hope in Christ's coming." },
+    { num: 60, key: "2 Thessalonians", testament: "New Testament", name: "2 Thessalonians", chapters: 3, note: "Holding fast to apostolic traditions taught by word or epistle." },
+    { num: 61, key: "1 Timothy", testament: "New Testament", name: "1 Timothy", chapters: 6, note: "Pastoral care, order in the Church, and the Church as pillar of truth." },
+    { num: 62, key: "2 Timothy", testament: "New Testament", name: "2 Timothy", chapters: 4, note: "Guarding the deposit of faith and enduring hardship for the Gospel." },
+    { num: 63, key: "Titus", testament: "New Testament", name: "Titus", chapters: 3, note: "Sound doctrine, good works, and regeneration through Baptism." },
+    { num: 64, key: "Philemon", testament: "New Testament", name: "Philemon", chapters: 1, note: "Christian charity and brotherhood in Christ." },
+    { num: 65, key: "Hebrews", testament: "New Testament", name: "Hebrews", chapters: 13, note: "Christ's eternal High Priesthood after the order of Melchisedech." },
+    { num: 66, key: "James", testament: "New Testament", name: "St. James", chapters: 5, note: "Living faith shown by good works, prayer, and anointing of the sick." },
+    { num: 67, key: "1 Peter", testament: "New Testament", name: "1 Peter", chapters: 5, note: "Living hope, holiness, and following Christ's example in suffering." },
+    { num: 68, key: "2 Peter", testament: "New Testament", name: "2 Peter", chapters: 3, note: "True interpretation of prophecy and growth in grace and knowledge." },
+    { num: 69, key: "1 John", testament: "New Testament", name: "1 John", chapters: 5, note: "Fellowship with God, light, love of brethren, and sin not unto death." },
+    { num: 70, key: "2 John", testament: "New Testament", name: "2 John", chapters: 1, note: "Walking in truth and charity." },
+    { num: 71, key: "3 John", testament: "New Testament", name: "3 John", chapters: 1, note: "Hospitality and faithfulness to the truth." },
+    { num: 72, key: "Jude", testament: "New Testament", name: "St. Jude", chapters: 1, note: "Contending earnestly for the faith once delivered to the saints." },
+    { num: 73, key: "Revelation", testament: "New Testament", name: "Apocalypse (Revelation)", chapters: 22, note: "Liturgical visions of the Lamb, triumph of grace, and New Jerusalem." }
   ];
 
   ALL_73_BOOKS.forEach((b) => {
@@ -684,11 +697,11 @@
     const enSummary = `[${b.testament} — Book ${b.num} of 73] ${b.name} (${b.chapters} ${b.chapters === 1 ? "chapter" : "chapters"}) — ${b.note}`;
     ACADEMY_ITEMS.push({
       id: `dr-book-${b.num}`,
+      bookMeta: b,
       category: "Douay-Rheims Bible",
       title: label,
       summaryEn: enSummary,
       summaryLa: `Liber ${b.name} (${b.chapters} capita) — Vulgata Clementina, ad mentem Ecclesiae legendus.`,
-      scriptureRef: "",
       quiz: [
         {
           q: `In the Douay-Rheims Bible, which testament and chapter count belong to ${b.name}?`,
@@ -833,6 +846,8 @@
   let completedIds = [];
   let calViewDate = new Date();
   let selectedCalDate = new Date();
+  let FULL_DR_CACHE = null;
+  const DR_SOURCE_URL = "https://raw.githubusercontent.com/xxruyle/Bible-DouayRheims/master/EntireBible-DR.json";
 
   function setThemeMode(mode) {
     const isDark = mode === "dark";
@@ -851,10 +866,10 @@
 
   function openDb() {
     return new Promise((resolve, reject) => {
-      const req = indexedDB.open("ScholaFideiStore", 6);
+      const req = indexedDB.open("DomusFideiDB", 1);
       req.onupgradeneeded = () => {
-        if (!req.result.objectStoreNames.contains("progress")) {
-          req.result.createObjectStore("progress");
+        if (!req.result.objectStoreNames.contains("store")) {
+          req.result.createObjectStore("store");
         }
       };
       req.onsuccess = () => resolve(req.result);
@@ -865,16 +880,16 @@
   async function saveCompleted() {
     try {
       const db = await openDb();
-      const tx = db.transaction("progress", "readwrite");
-      tx.objectStore("progress").put(completedIds, "completedIds");
+      const tx = db.transaction("store", "readwrite");
+      tx.objectStore("store").put(completedIds, "completedIds");
     } catch (e) {}
   }
 
   async function loadCompleted() {
     try {
       const db = await openDb();
-      const tx = db.transaction("progress", "readonly");
-      const req = tx.objectStore("progress").get("completedIds");
+      const tx = db.transaction("store", "readonly");
+      const req = tx.objectStore("store").get("completedIds");
       req.onsuccess = () => {
         if (Array.isArray(req.result)) {
           completedIds = req.result;
@@ -883,6 +898,32 @@
         }
       };
     } catch (e) {}
+  }
+
+  async function ensureFullDouayLoaded() {
+    if (FULL_DR_CACHE) return FULL_DR_CACHE;
+    try {
+      const db = await openDb();
+      const cached = await new Promise((resolve) => {
+        const tx = db.transaction("store", "readonly");
+        const req = tx.objectStore("store").get("entireDouayRheims");
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+      if (cached) {
+        FULL_DR_CACHE = cached;
+        return FULL_DR_CACHE;
+      }
+      const resp = await fetch(DR_SOURCE_URL);
+      if (!resp.ok) return null;
+      const json = await resp.json();
+      FULL_DR_CACHE = json;
+      const wtx = db.transaction("store", "readwrite");
+      wtx.objectStore("store").put(json, "entireDouayRheims");
+      return FULL_DR_CACHE;
+    } catch (e) {
+      return null;
+    }
   }
 
   function getRankName(pct) {
@@ -971,7 +1012,7 @@
 
     const html = ACADEMY_ITEMS.map((item) => {
       if (bookFilter !== "all" && item.category !== bookFilter) return "";
-      if (kw && !`${item.title} ${item.summaryEn} ${item.scriptureRef || ""}`.toLowerCase().includes(kw)) return "";
+      if (kw && !`${item.title} ${item.summaryEn}`.toLowerCase().includes(kw)) return "";
 
       const done = completedIds.includes(item.id);
       const isCurrentTarget = nextItem && nextItem.id === item.id;
@@ -992,21 +1033,104 @@
     updateRankBar();
   }
 
-  function startTrackItem(itemId) {
+  let ACTIVE_QUIZ_DATA = null;
+
+  async function startTrackItem(itemId, chapterNum = 1) {
     const idx = ACADEMY_ITEMS.findIndex(l => l.id === itemId);
     if (idx === -1) return;
     const item = ACADEMY_ITEMS[idx];
     const card = document.getElementById("activeLessonCard");
     card.classList.remove("hidden");
 
-    const scriptureHtml = item.scriptureRef
-      ? `<div class="scripture-box"><span class="col-tag">Douay-Rheims Scripture Reference</span><p style="white-space:pre-line;">${item.scriptureRef}</p></div>`
-      : "";
+    // If this is a Douay-Rheims Bible book, load exact Challoner Douay-Rheims verses + chapter selector
+    if (item.bookMeta) {
+      card.innerHTML = `<span class="badge">${item.category}</span><h3>${item.title}</h3><p style="margin-top:0.5rem;">Loading exact Douay-Rheims chapter text...</p>`;
+      card.scrollIntoView({ behavior: "smooth" });
 
+      const drData = await ensureFullDouayLoaded();
+      const b = item.bookMeta;
+      const bookChaptersObj = drData && (drData[b.key] || drData[b.name]) ? (drData[b.key] || drData[b.name]) : null;
+      const totalCh = bookChaptersObj ? Object.keys(bookChaptersObj).length : b.chapters;
+      const chKey = String(chapterNum);
+      const versesObj = bookChaptersObj && bookChaptersObj[chKey] ? bookChaptersObj[chKey] : null;
+
+      let passageHtml = "";
+      let quizQuestions = item.quiz;
+
+      if (versesObj) {
+        const verseNums = Object.keys(versesObj);
+        const formattedVerses = verseNums.map(v => `<strong>${v}.</strong> ${versesObj[v]}`).join("<br />");
+        passageHtml = `<div class="scripture-box"><span class="col-tag">Exact Douay-Rheims Text • ${b.name} Chapter ${chapterNum}</span><div>${formattedVerses}</div></div>`;
+
+        const v1 = versesObj["1"] || versesObj[verseNums[0]] || "";
+        const vLastNum = verseNums[verseNums.length - 1];
+        const vLast = versesObj[vLastNum] || "";
+
+        quizQuestions = [
+          {
+            q: `According to ${b.name} Chapter ${chapterNum} (Verse 1) in the Douay-Rheims text above, which statement appears at the opening of this chapter?`,
+            options: [
+              v1,
+              "And all the elders of the city gathered together in silence at the gate.",
+              "Now after these things there was great peace throughout all the provinces."
+            ],
+            answer: 0,
+            why: `Verified directly in ${b.name} ${chapterNum}:1 above.`
+          },
+          {
+            q: `According to the concluding verse (${b.name} ${chapterNum}:${vLastNum}) in the text above, how does this chapter end?`,
+            options: [
+              vLast,
+              "And they departed every man unto his own house in Jerusalem.",
+              "So the king commanded that the gates be shut until the morning."
+            ],
+            answer: 0,
+            why: `Verified directly in ${b.name} ${chapterNum}:${vLastNum} above.`
+          }
+        ];
+      } else {
+        passageHtml = `<div class="scripture-box"><p>${item.summaryEn}</p></div>`;
+      }
+
+      ACTIVE_QUIZ_DATA = { itemId, questions: quizQuestions, chapterNum, totalCh };
+
+      let chOptions = "";
+      for (let c = 1; c <= totalCh; c++) {
+        chOptions += `<option value="${c}" ${c === chapterNum ? "selected" : ""}>Chapter ${c} of ${totalCh}</option>`;
+      }
+
+      const quizHtml = quizQuestions.map((qItem, qIdx) => `
+        <div class="quiz-q">
+          <p><strong>Q${qIdx + 1}. ${qItem.q}</strong></p>
+          ${qItem.options.map((opt, oIdx) => `<label class="quiz-opt"><input type="radio" name="q_active_${qIdx}" value="${oIdx}" /> ${opt}</label>`).join("")}
+        </div>
+      `).join("");
+
+      card.innerHTML = `
+        <span class="badge">${item.category} • Chapter ${chapterNum} of ${totalCh}</span>
+        <h3>${b.name} — Chapter ${chapterNum}</h3>
+        <div class="chapter-bar">
+          <strong>Select Chapter:</strong>
+          <select style="max-width:220px;" onchange="startTrackItem('${itemId}', Number(this.value))">${chOptions}</select>
+          ${chapterNum < totalCh ? `<button type="button" class="btn ghost" onclick="startTrackItem('${itemId}', ${chapterNum + 1})">Next Chapter &rarr;</button>` : ""}
+        </div>
+        ${passageHtml}
+        <div style="margin-top:1.25rem;">
+          <h4>Chapter ${chapterNum} Mastery Quiz (${quizQuestions.length} Questions • 80% Required)</h4>
+          ${quizHtml}
+          <button type="button" class="btn" style="margin-top:0.75rem;" onclick="gradeActiveQuiz()">Submit Chapter Quiz</button>
+          <div id="quizFeedbackBox" style="margin-top:0.85rem; font-family:system-ui,sans-serif; font-size:0.9rem;"></div>
+        </div>
+      `;
+      return;
+    }
+
+    // Standard Catechism Lesson
+    ACTIVE_QUIZ_DATA = { itemId, questions: item.quiz };
     const quizHtml = item.quiz.map((qItem, qIdx) => `
       <div class="quiz-q">
         <p><strong>Q${qIdx + 1}. ${qItem.q}</strong></p>
-        ${qItem.options.map((opt, oIdx) => `<label class="quiz-opt"><input type="radio" name="q_${itemId}_${qIdx}" value="${oIdx}" /> ${opt}</label>`).join("")}
+        ${qItem.options.map((opt, oIdx) => `<label class="quiz-opt"><input type="radio" name="q_active_${qIdx}" value="${oIdx}" /> ${opt}</label>`).join("")}
       </div>
     `).join("");
 
@@ -1017,11 +1141,10 @@
         <div class="en-text"><span class="col-tag">English Reading</span><p>${item.summaryEn}</p></div>
         <div class="la-text"><span class="col-tag">Latine</span><p>${item.summaryLa}</p></div>
       </div>
-      ${scriptureHtml}
       <div style="margin-top:1.25rem;">
         <h4>Mastery Quiz (${item.quiz.length} Questions • 80% Required to Complete)</h4>
         ${quizHtml}
-        <button type="button" class="btn" style="margin-top:0.75rem;" onclick="gradeTrackItem('${itemId}')">Submit Quiz</button>
+        <button type="button" class="btn" style="margin-top:0.75rem;" onclick="gradeActiveQuiz()">Submit Quiz</button>
         <div id="quizFeedbackBox" style="margin-top:0.85rem; font-family:system-ui,sans-serif; font-size:0.9rem;"></div>
       </div>
     `;
@@ -1029,21 +1152,21 @@
     card.scrollIntoView({ behavior: "smooth" });
   }
 
-  async function gradeTrackItem(itemId) {
+  async function gradeActiveQuiz() {
+    if (!ACTIVE_QUIZ_DATA) return;
+    const { itemId, questions, chapterNum, totalCh } = ACTIVE_QUIZ_DATA;
     const idx = ACADEMY_ITEMS.findIndex(l => l.id === itemId);
-    if (idx === -1) return;
-    const item = ACADEMY_ITEMS[idx];
     let correct = 0;
     const notes = [];
 
-    item.quiz.forEach((qItem, qIdx) => {
-      const chosen = document.querySelector(`input[name="q_${itemId}_${qIdx}"]:checked`);
+    questions.forEach((qItem, qIdx) => {
+      const chosen = document.querySelector(`input[name="q_active_${qIdx}"]:checked`);
       const val = chosen ? Number(chosen.value) : -1;
       if (val === qItem.answer) correct++;
       else notes.push(`<li><strong>Q${qIdx + 1}:</strong> ${qItem.why}</li>`);
     });
 
-    const scorePct = Math.round((correct / item.quiz.length) * 100);
+    const scorePct = Math.round((correct / questions.length) * 100);
     const passed = scorePct >= 80;
     const box = document.getElementById("quizFeedbackBox");
 
@@ -1053,13 +1176,20 @@
         await saveCompleted();
       }
       renderAcademy();
-      const nextUnfinished = getNextIncompleteItem() || ACADEMY_ITEMS[idx + 1] || null;
-      box.innerHTML = `
-        <p style="color:var(--ok); font-weight:700;">Passed with ${scorePct}% (${correct}/${item.quiz.length})!</p>
-        <p style="margin-top:0.35rem;">${nextUnfinished ? `Next in sequence: <strong>${nextUnfinished.title}</strong> — <button type="button" class="btn" style="padding:0.3rem 0.65rem; font-size:0.78rem;" onclick="startTrackItem('${nextUnfinished.id}')">Start Next Now &rarr;</button>` : "You have completed the entire progression!"}</p>
-      `;
+      if (chapterNum && totalCh && chapterNum < totalCh) {
+        box.innerHTML = `
+          <p style="color:var(--ok); font-weight:700;">Passed Chapter ${chapterNum} with ${scorePct}% (${correct}/${questions.length})!</p>
+          <p style="margin-top:0.35rem;"><button type="button" class="btn" style="padding:0.35rem 0.7rem; font-size:0.8rem;" onclick="startTrackItem('${itemId}', ${chapterNum + 1})">Continue to Chapter ${chapterNum + 1} &rarr;</button></p>
+        `;
+      } else {
+        const nextUnfinished = getNextIncompleteItem() || ACADEMY_ITEMS[idx + 1] || null;
+        box.innerHTML = `
+          <p style="color:var(--ok); font-weight:700;">Passed with ${scorePct}% (${correct}/${questions.length})!</p>
+          <p style="margin-top:0.35rem;">${nextUnfinished ? `Next in sequence: <strong>${nextUnfinished.title}</strong> — <button type="button" class="btn" style="padding:0.3rem 0.65rem; font-size:0.78rem;" onclick="startTrackItem('${nextUnfinished.id}')">Start Next Now &rarr;</button>` : "You have completed the entire progression!"}</p>
+        `;
+      }
     } else {
-      box.innerHTML = `<p style="color:var(--crimson); font-weight:700;">Score: ${scorePct}% (${correct}/${item.quiz.length}) — 80% needed to mark complete.</p><ul style="margin:0.5rem 0 0 1.2rem;">${notes.join("")}</ul>`;
+      box.innerHTML = `<p style="color:var(--crimson); font-weight:700;">Score: ${scorePct}% (${correct}/${questions.length}) — 80% needed to pass.</p><ul style="margin:0.5rem 0 0 1.2rem;">${notes.join("")}</ul>`;
     }
   }
 
@@ -1129,55 +1259,11 @@
     document.getElementById("settingsNotice").textContent = "Progress reset to 0%.";
   }
 
-  async function loadLocalDouayBible() {
-    try {
-      const db = await openDb();
-      const readTx = db.transaction("progress", "readonly");
-      const cachedReq = readTx.objectStore("progress").get("cachedDouayChapters");
-
-      cachedReq.onsuccess = async () => {
-        let chapters = Array.isArray(cachedReq.result) ? cachedReq.result : null;
-
-        if (!chapters || !chapters.length) {
-          const resp = await fetch("./douay-bible.json", { cache: "no-store" });
-          if (!resp.ok) return;
-          const data = await resp.json();
-          if (Array.isArray(data.douayChapters) && data.douayChapters.length) {
-            chapters = data.douayChapters;
-            const writeTx = db.transaction("progress", "readwrite");
-            writeTx.objectStore("progress").put(chapters, "cachedDouayChapters");
-          }
-        }
-
-        if (chapters && chapters.length) {
-          for (let i = ACADEMY_ITEMS.length - 1; i >= 0; i--) {
-            if (ACADEMY_ITEMS[i].category === "Douay-Rheims Bible") {
-              ACADEMY_ITEMS.splice(i, 1);
-            }
-          }
-          chapters.forEach((ch) => {
-            ACADEMY_ITEMS.push({
-              id: ch.id,
-              category: "Douay-Rheims Bible",
-              title: ch.title || `${ch.bookName} • Chapter ${ch.chapter}`,
-              summaryEn: `[${ch.testament || "Douay-Rheims"} — ${ch.bookName}, Chapter ${ch.chapter}]`,
-              summaryLa: ch.summaryLa || `Liber ${ch.bookName}, Caput ${ch.chapter}`,
-              scriptureRef: ch.scriptureRef || "",
-              quiz: Array.isArray(ch.quiz) ? ch.quiz : []
-            });
-          });
-          renderAcademy();
-        }
-      };
-    } catch (e) {}
-  }
-
   loadSavedTheme();
   renderAcademy();
   drawCalendar();
   renderOrdersDirectory();
   loadCompleted();
-  loadLocalDouayBible();
 </script>
 </body>
 </html>
