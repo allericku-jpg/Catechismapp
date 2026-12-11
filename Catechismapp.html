@@ -1,0 +1,1947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Domus Fidei — Traditional Catechesis &amp; 1962 Ordo</title>
+  <meta name="theme-color" content="#6e1616" />
+  <style>
+    :root {
+      --bg: #f7f2e8;
+      --surface: #ffffff;
+      --surface-warm: #efe7d8;
+      --crimson: #6e1616;
+      --crimson-dark: #450b0b;
+      --gold: #c89d28;
+      --gold-soft: #f6ebd0;
+      --ink: #1d1815;
+      --muted: #5e5449;
+      --border: #d7cab5;
+      --ok: #1e662b;
+      --locked: #786f64;
+
+      /* Order Badge Colors */
+      --ord-roman: #6e1616;
+      --ord-dom: #1e2320;
+      --ord-fran: #664122;
+      --ord-carm: #855617;
+      --ord-ben: #223866;
+    }
+    body.dark-theme {
+      --bg: #14110f;
+      --surface: #1e1916;
+      --surface-warm: #29221e;
+      --crimson: #8b2020;
+      --crimson-dark: #2c0808;
+      --gold: #d4aa32;
+      --gold-soft: #332914;
+      --ink: #f4ede2;
+      --muted: #b8aa99;
+      --border: #3d332c;
+      --ok: #46a858;
+      --locked: #8c8276;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Georgia, "Times New Roman", serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      min-height: 100vh;
+      display: flex;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .sidebar {
+      width: 275px;
+      background: linear-gradient(180deg, var(--crimson-dark), var(--crimson));
+      color: #fff;
+      border-right: 3px solid var(--gold);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      flex-shrink: 0;
+    }
+    .crest-box {
+      padding: 1.25rem 1.2rem;
+      border-bottom: 1px solid rgba(255,255,255,0.15);
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .crest-box svg { width: 48px; height: 60px; flex-shrink: 0; }
+    .crest-box h1 { font-size: 1.2rem; letter-spacing: 0.4px; }
+
+    .rank-panel {
+      width: 100%;
+      border: none;
+      color: #fff;
+      text-align: left;
+      padding: 0.95rem 1.2rem;
+      background: rgba(0,0,0,0.22);
+      border-bottom: 1px solid rgba(255,255,255,0.14);
+      font-family: system-ui, sans-serif;
+      cursor: pointer;
+    }
+    .rank-panel:hover { background: rgba(0,0,0,0.34); }
+    .rank-top { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 700; margin-bottom: 0.4rem; }
+    .meter { height: 8px; background: rgba(255,255,255,0.2); border-radius: 999px; overflow: hidden; }
+    .meter-fill { height: 100%; width: 0%; background: var(--gold); transition: width 0.25s ease; }
+    .rank-hint { font-size: 0.68rem; color: #f6dc8b; margin-top: 0.35rem; display: block; }
+
+    .nav-menu { padding: 0.65rem 0; flex: 1; overflow-y: auto; }
+    .nav-item {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-left: 4px solid transparent;
+      color: rgba(255,255,255,0.88);
+      padding: 0.8rem 1.2rem;
+      text-align: left;
+      font-family: system-ui, sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-item:hover { background: rgba(255,255,255,0.08); }
+    .nav-item.active {
+      background: rgba(255,255,255,0.14);
+      border-left-color: var(--gold);
+      color: #fff;
+    }
+
+    .main-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.9rem 1.6rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .topbar h2 { font-size: 1.2rem; color: var(--crimson); }
+    body.dark-theme .topbar h2 { color: var(--gold); }
+    .lang-switch {
+      display: inline-flex;
+      background: var(--surface-warm);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px;
+      font-family: system-ui, sans-serif;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      padding: 0.3rem 0.65rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      border-radius: 4px;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .lang-btn.active { background: var(--crimson); color: #fff; }
+
+    main { display: block; padding: 1.5rem; max-width: 1140px; width: 100%; margin: 0 auto; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.35rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+    }
+    .badge {
+      display: inline-block;
+      font-family: system-ui, sans-serif;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      background: var(--gold-soft);
+      color: var(--crimson-dark);
+      border: 1px solid var(--gold);
+      margin-bottom: 0.5rem;
+    }
+    body.dark-theme .badge { color: #f6dc8b; }
+    .badge.done { background: rgba(30, 102, 43, 0.16); color: var(--ok); border-color: var(--ok); }
+    .badge.in-seq { background: var(--surface-warm); color: var(--muted); border-color: var(--border); }
+
+    .filter-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem;
+      margin: 0.85rem 0 0.5rem;
+    }
+    .lesson-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-top: 0.85rem; }
+    .lesson-tile {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .btn {
+      background: var(--crimson);
+      color: #fff;
+      border: none;
+      padding: 0.58rem 1rem;
+      border-radius: 6px;
+      font-family: system-ui, sans-serif;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .btn:hover:not(:disabled) { background: var(--crimson-dark); }
+    .btn.ghost { background: var(--surface-warm); color: var(--ink); border: 1px solid var(--border); }
+
+    .bilingual-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-top: 0.75rem; }
+    .bilingual-row.en-only, .bilingual-row.la-only { grid-template-columns: 1fr; }
+    .bilingual-row.en-only .la-text, .bilingual-row.la-only .en-text { display: none; }
+    .la-text { font-style: italic; border-left: 2px solid var(--gold); padding-left: 0.9rem; color: var(--muted); }
+    .col-tag { font-family: system-ui, sans-serif; font-size: 0.68rem; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 0.2rem; }
+
+    .quiz-q { padding: 0.95rem 0; border-top: 1px solid var(--border); font-family: system-ui, sans-serif; }
+    .quiz-opt { display: block; margin: 0.35rem 0; cursor: pointer; font-size: 0.9rem; }
+    .quiz-opt input { margin-right: 0.45rem; }
+
+    /* DASHBOARD BREAKDOWN */
+    .dash-table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; font-family: system-ui, sans-serif; font-size: 0.88rem; }
+    .dash-table th, .dash-table td { padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--border); text-align: left; }
+    .dash-table th { color: var(--muted); font-size: 0.76rem; text-transform: uppercase; }
+    .rem-list { margin-top: 0.65rem; display: flex; flex-direction: column; gap: 0.5rem; font-family: system-ui, sans-serif; }
+    .rem-item { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.65rem 0.85rem; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; font-size: 0.86rem; }
+
+    /* UNIFIED CALENDAR & ORDER COLOR TAGS */
+    .cal-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.85rem; }
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      font-family: system-ui, sans-serif;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .leg-item { display: inline-flex; align-items: center; gap: 0.32rem; }
+    .leg-swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; font-family: system-ui, sans-serif; }
+    .dow { text-align: center; font-size: 0.74rem; font-weight: 700; color: var(--muted); padding: 0.35rem 0; }
+    .day-box {
+      min-height: 92px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.35rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      text-align: left;
+      color: var(--ink);
+    }
+    .day-box.empty { background: transparent; border: none; cursor: default; }
+    .day-box.active { border: 2px solid var(--gold); background: var(--surface); }
+    .day-head { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+    .day-num { font-weight: 700; font-size: 0.84rem; }
+    .color-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; border: 1px solid rgba(0,0,0,0.35); }
+
+    .feast-pill {
+      display: block;
+      width: 100%;
+      font-size: 0.64rem;
+      font-weight: 600;
+      line-height: 1.2;
+      color: #fff;
+      padding: 2px 4px;
+      border-radius: 3px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .ord-roman { background: var(--ord-roman); }
+    .ord-dominican { background: var(--ord-dom); }
+    .ord-franciscan { background: var(--ord-fran); }
+    .ord-carmelite { background: var(--ord-carm); }
+    .ord-benedictine { background: var(--ord-ben); }
+
+    .detail-feast-card {
+      padding: 0.75rem 0.9rem;
+      border-radius: 6px;
+      margin-top: 0.6rem;
+      color: #fff;
+      font-family: system-ui, sans-serif;
+    }
+
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.95rem 0;
+      border-top: 1px solid var(--border);
+      font-family: system-ui, sans-serif;
+    }
+    .setting-row:first-of-type { border-top: none; }
+
+    select, input[type="text"] {
+      width: 100%;
+      padding: 0.55rem 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: inherit;
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .hidden { display: none; }
+
+    @media (max-width: 820px) {
+      body { flex-direction: column; padding-bottom: 4.3rem; }
+      .sidebar { width: 100%; height: auto; position: static; border-right: none; border-bottom: 3px solid var(--gold); }
+      .nav-menu {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: var(--crimson-dark);
+        display: flex;
+        overflow-x: auto;
+        padding: 0;
+        border-top: 2px solid var(--gold);
+        z-index: 99;
+      }
+      .nav-item { flex: 1; text-align: center; padding: 0.68rem 0.45rem; font-size: 0.73rem; border-left: none; border-top: 3px solid transparent; white-space: nowrap; }
+      .nav-item.active { border-top-color: var(--gold); }
+      .bilingual-row { grid-template-columns: 1fr; }
+      .day-box { min-height: 58px; }
+      .feast-pill { font-size: 0.58rem; padding: 1px 2px; }
+    }
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="crest-box">
+    <!-- Traditional Crucifix Crest -->
+    <svg viewBox="0 0 100 130" aria-hidden="true">
+      <rect x="45" y="6" width="10" height="118" rx="1.5" fill="#f6dc8b" />
+      <rect x="16" y="34" width="68" height="10" rx="1.5" fill="#f6dc8b" />
+      <rect x="38" y="16" width="24" height="9" rx="1" fill="#ffffff" />
+      <text x="50" y="23" text-anchor="middle" fill="#4f0e0e" font-size="6.5" font-weight="bold" font-family="Georgia, serif">INRI</text>
+      <circle cx="50" cy="33" r="5" fill="#ffffff" />
+      <path d="M 21 39 L 46 42 L 54 42 L 79 39" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round" fill="none" />
+      <path d="M 46 41 L 54 41 L 53 64 L 47 64 Z" fill="#ffffff" />
+      <path d="M 45 63 L 55 63 L 54 73 L 46 73 Z" fill="#f6f1e7" stroke="#4f0e0e" stroke-width="0.8" />
+      <path d="M 48 73 L 49 104 M 52 73 L 51 104" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" />
+    </svg>
+    <div>
+      <h1>Domus Fidei</h1>
+    </div>
+  </div>
+
+  <button type="button" class="rank-panel" id="rankPanelBtn" onclick="openTab('dashboard', 'Progression Dashboard', null)">
+    <div class="rank-top">
+      <span id="studentRankLabel">Rank: Catechumen</span>
+      <span id="progressPercentLabel">0%</span>
+    </div>
+    <div class="meter"><div class="meter-fill" id="progressBarFill"></div></div>
+    <span class="rank-hint">Click for progression overview &rarr;</span>
+  </button>
+
+  <div class="nav-menu">
+    <button type="button" class="nav-item active" data-tab="academy" onclick="openTab('academy', 'Catechism Academy', this)">Catechism Academy</button>
+    <button type="button" class="nav-item" data-tab="calendar" onclick="openTab('calendar', 'Live 1962 &amp; Traditional Orders Calendar', this)">Live 1962 Calendar</button>
+    <button type="button" class="nav-item" data-tab="orders" onclick="openTab('orders', 'Traditional Religious &amp; Third Orders', this)">Religious Orders</button>
+    <button type="button" class="nav-item" data-tab="settings" onclick="openTab('settings', 'App Settings', this)">Settings</button>
+  </div>
+</aside>
+
+<div class="main-wrap">
+  <div class="topbar">
+    <h2 id="screenTitle">Catechism Academy</h2>
+    <div class="lang-switch">
+      <button type="button" class="lang-btn active" id="lBtnBoth" onclick="setLangMode('both')">EN + LA</button>
+      <button type="button" class="lang-btn" id="lBtnEn" onclick="setLangMode('en')">English</button>
+      <button type="button" class="lang-btn" id="lBtnLa" onclick="setLangMode('la')">Latin</button>
+    </div>
+  </div>
+
+  <main>
+    <!-- 1. CATECHISM ACADEMY -->
+    <section id="tab-academy">
+      <div class="card hidden" id="activeLessonCard"></div>
+
+      <div class="card">
+        <span class="badge">Progression Academy • Pass Quiz (80%+) to Advance</span>
+        <h3>Catechism &amp; Douay-Rheims Progression</h3>
+        <div class="filter-bar">
+          <select id="catBookFilter" onchange="renderAcademy()">
+            <option value="all">All Tracks (256 Sequential Lessons &amp; Tests)</option>
+            <option value="Baltimore Catechism No. 1">Baltimore Catechism No. 1 (Lessons 1–33)</option>
+            <option value="Baltimore Catechism No. 2">Baltimore Catechism No. 2 (Lessons 1–37)</option>
+            <option value="Baltimore Catechism No. 3">Baltimore Catechism No. 3 (Lessons 1–37)</option>
+            <option value="Baltimore Catechism No. 4">Baltimore Catechism No. 4 — Kinkead (Lessons 1–37)</option>
+            <option value="Roman Catechism">Roman Catechism — Council of Trent (All 39 Chapters)</option>
+            <option value="Douay-Rheims Bible">Douay-Rheims Bible — All 73 Books (Tests 1–73)</option>
+          </select>
+          <input type="text" id="catLessonSearch" oninput="renderAcademy()" placeholder="Search by lesson, chapter, topic, or book name..." />
+        </div>
+        <div class="lesson-grid" id="catechismLessonGrid"></div>
+      </div>
+    </section>
+
+    <!-- 2. PROGRESSION DASHBOARD -->
+    <section id="tab-dashboard" class="hidden">
+      <div class="card" id="dashboardSummaryCard"></div>
+    </section>
+
+    <!-- 3. UNIFIED 1962 ROMAN + ALL TRADITIONAL ORDERS CALENDAR -->
+    <section id="tab-calendar" class="hidden">
+      <div class="card">
+        <div class="cal-top">
+          <div style="display:flex; align-items:center; gap:0.5rem;">
+            <button type="button" class="btn ghost" onclick="moveCalMonth(-1)">&larr; Prev</button>
+            <h3 id="calHeading" style="margin:0; min-width:165px; text-align:center;">December 2026</h3>
+            <button type="button" class="btn ghost" onclick="moveCalMonth(1)">Next &rarr;</button>
+          </div>
+          <div class="legend-bar">
+            <span class="leg-item"><span class="leg-swatch ord-roman"></span>1962 Roman / SSPX</span>
+            <span class="leg-item"><span class="leg-swatch ord-dominican"></span>Dominican</span>
+            <span class="leg-item"><span class="leg-swatch ord-franciscan"></span>Franciscan</span>
+            <span class="leg-item"><span class="leg-swatch ord-carmelite"></span>Carmelite</span>
+            <span class="leg-item"><span class="leg-swatch ord-benedictine"></span>Benedictine</span>
+          </div>
+        </div>
+
+        <div class="cal-grid">
+          <div class="dow">Sun</div><div class="dow">Mon</div><div class="dow">Tue</div>
+          <div class="dow">Wed</div><div class="dow">Thu</div><div class="dow">Fri</div><div class="dow">Sat</div>
+        </div>
+        <div class="cal-grid" id="calDaysContainer"></div>
+      </div>
+      <div class="card" id="calDayDetail"></div>
+    </section>
+
+    <!-- 4. RELIGIOUS ORDERS & THIRD ORDERS -->
+    <section id="tab-orders" class="hidden">
+      <div class="card">
+        <span class="badge">Traditional Religious &amp; Third Orders</span>
+        <h3>SSPX &amp; Traditional Orders Directory</h3>
+        <div class="lesson-grid" id="ordersCardsGrid"></div>
+      </div>
+    </section>
+
+    <!-- 5. SETTINGS -->
+    <section id="tab-settings" class="hidden">
+      <div class="card">
+        <span class="badge">Appearance &amp; Course Preferences</span>
+        <h3>App Settings</h3>
+
+        <div class="setting-row">
+          <div>
+            <strong>Color Theme</strong>
+            <p style="font-size:0.85rem; color:var(--muted);">Switch between warm parchment Light mode and low-glare Dark mode.</p>
+          </div>
+          <div class="lang-switch">
+            <button type="button" class="lang-btn active" id="themeLightBtn" onclick="setThemeMode('light')">Light</button>
+            <button type="button" class="lang-btn" id="themeDarkBtn" onclick="setThemeMode('dark')">Dark</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <strong>Reset Course Progression</strong>
+            <p style="font-size:0.85rem; color:var(--muted);">Clear saved quiz completions and reset progression back to 0%.</p>
+          </div>
+          <button type="button" class="btn ghost" onclick="resetCourseProgress()">Reset Progress</button>
+        </div>
+
+        <p id="settingsNotice" style="margin-top:0.5rem; font-family:system-ui,sans-serif; font-size:0.84rem; color:var(--ok);"></p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  const BC37_TOPICS = [
+    {
+      num: 1,
+      topic: "On the End of Man",
+      en: "God made us to show forth His goodness and to share with us His everlasting happiness in heaven. To gain this happiness we must know, love, and serve God in this world.",
+      la: "Deus nos creavit ut bonitatem suam ostenderet et aeternam beatitudinem in caelo nobiscum communicaret; quod consequimur Deum cognoscendo, amando et ei serviendo.",
+      q: "What must we do to gain the happiness of heaven?",
+      opts: ["Know, love, and serve God in this world", "Seek worldly honors alone", "Rely on our own strength without grace"],
+      ans: 0,
+      why: "Knowing, loving, and serving God in this life is the necessary path to eternal beatitude."
+    },
+    {
+      num: 2,
+      topic: "On God and His Perfections",
+      en: "God is a spirit infinitely perfect, the Creator and Sovereign Lord of all things. He is eternal, all-knowing, all-present, and almighty.",
+      la: "Deus est spiritus infinite perfectus, Creator et Supremus Dominus omnium rerum; aeternus, omniscius, omnipraesens et omnipotens.",
+      q: "What do we mean when we say God is eternal?",
+      opts: ["He always was, is, and always will be, without beginning or end", "He began to exist when the world was made", "He exists only in heaven"],
+      ans: 0,
+      why: "God has neither beginning nor end and exists outside the limits of time."
+    },
+    {
+      num: 3,
+      topic: "On the Unity and Trinity of God",
+      en: "There is only one God, yet in this one God there are three Divine Persons—the Father, the Son, and the Holy Ghost—really distinct and equal in all things.",
+      la: "Unus tantum est Deus, in quo sunt tres Personae divinae—Pater, Filius et Spiritus Sanctus—realiter distinctae et in omnibus aequales.",
+      q: "Are the three Divine Persons three Gods?",
+      opts: ["No, they are one and the same God, having one and the same divine nature", "Yes, three separate gods", "Only the Father is truly God"],
+      ans: 0,
+      why: "The mystery of the Most Holy Trinity is three distinct Persons in one single Divine Nature."
+    },
+    {
+      num: 4,
+      topic: "On Creation and the Angels",
+      en: "God created heaven and earth out of nothing by His almighty word. The angels are pure spirits created without bodies to adore God and serve as His messengers and our guardians.",
+      la: "Deus creavit caelum et terram ex nihilo verbo suo omnipotenti. Angeli sunt puri spiritus sine corpore ad Deum adorandum et nos custodiendos creati.",
+      q: "What are the angels?",
+      opts: ["Pure spirits without bodies created to adore and enjoy God", "Souls of departed humans", "Material beings living on distant stars"],
+      ans: 0,
+      why: "Angels are pure spiritual intelligences created by God."
+    },
+    {
+      num: 5,
+      topic: "On Our First Parents and the Fall",
+      en: "God created Adam and Eve in original justice and holiness, free from sin and death. By disobeying God's command in Paradise, they lost sanctifying grace and brought original sin upon all mankind.",
+      la: "Deus Adam et Evam in iustitia originali creavit; inobedientia sua gratiam sanctificantem amiserunt et peccatum originale in omnes homines transfuderunt.",
+      q: "What sin did Adam and Eve commit in Paradise?",
+      opts: ["The sin of disobedience by eating the forbidden fruit", "Idolatry before a golden calf", "Denying the existence of God"],
+      ans: 0,
+      why: "Adam and Eve disobeyed God's explicit command, falling from original justice."
+    },
+    {
+      num: 6,
+      topic: "On Sin and Its Kinds",
+      en: "Sin is an offense against God by any thought, word, deed, or omission against His law. Actual sin is either mortal (destroying sanctifying grace) or venial (wounding charity without destroying grace).",
+      la: "Peccatum est offensa Dei per cogitationem, verbum, opus vel omissionem contra legem eius; dividitur in mortale et veniale.",
+      q: "What makes a sin mortal?",
+      opts: ["Grievous matter, full knowledge, and deliberate consent", "Any accidental distraction", "Any small fault committed without reflection"],
+      ans: 0,
+      why: "Mortal sin requires grave matter, full knowledge, and full consent of the will."
+    },
+    {
+      num: 7,
+      topic: "On the Incarnation and Redemption",
+      en: "God the Son, the Second Person of the Blessed Trinity, took a human body and soul in the womb of the Blessed Virgin Mary by the power of the Holy Ghost, becoming true God and true Man in one Divine Person.",
+      la: "Filius Dei, secunda Persona Sanctissimae Trinitatis, carnem et animam humanam ex Maria Virgine assumpsit, verus Deus et verus Homo in una Persona.",
+      q: "How many natures and how many persons are in Jesus Christ?",
+      opts: ["Two natures (divine and human) and one Divine Person", "Two persons and one nature", "One human nature only"],
+      ans: 0,
+      why: "Christ is one Divine Person possessing both a complete divine nature and a complete human nature."
+    },
+    {
+      num: 8,
+      topic: "On Our Lord's Passion, Death, Resurrection, and Ascension",
+      en: "Jesus Christ suffered under Pontius Pilate, was crucified, died, and was buried to satisfy divine justice for our sins. On the third day He rose glorious from the dead and forty days later ascended into heaven.",
+      la: "Iesus Christus passus est sub Pontio Pilato, crucifixus, mortuus et sepultus; tertia die resurrexit a mortuis et post quadraginta dies ascendit in caelum.",
+      q: "On what day did Christ rise from the dead?",
+      opts: ["On the third day (Easter Sunday)", "Forty days after His death", "Ten days after His crucifixion"],
+      ans: 0,
+      why: "Christ rose from the dead by His own power on the third day after His crucifixion."
+    },
+    {
+      num: 9,
+      topic: "On the Holy Ghost and His Descent upon the Apostles",
+      en: "The Holy Ghost is the Third Person of the Blessed Trinity, proceeding from the Father and the Son. He descended upon the Apostles on Pentecost Sunday to sanctify and guide the Church forever.",
+      la: "Spiritus Sanctus est tertia Persona Sanctissimae Trinitatis, a Patre Filioque procedens, qui in die Pentecostes super Apostolos descendit.",
+      q: "When did the Holy Ghost visibly descend upon the Apostles?",
+      opts: ["On Pentecost Sunday, ten days after the Ascension", "On Good Friday", "On Christmas Night"],
+      ans: 0,
+      why: "The Holy Ghost descended upon the Apostles in tongues of fire on Pentecost."
+    },
+    {
+      num: 10,
+      topic: "On the Effects of the Redemption",
+      en: "By His Passion and Death, Christ reopened heaven, merited sanctifying and actual grace for all men, and instituted the Church and the Sacraments as channels of that grace.",
+      la: "Passione sua Christus caelum nobis aperuit, gratiam sanctificantem et actualem meruit, atque Ecclesiam et Sacramenta instituit.",
+      q: "What is actual grace?",
+      opts: ["A supernatural help of God enlightening the mind and strengthening the will to do good and avoid evil", "A permanent state identical to Baptism", "Natural physical strength"],
+      ans: 0,
+      why: "Actual grace is a transient divine help moving the intellect and will toward salutary acts."
+    },
+    {
+      num: 11,
+      topic: "On the Church",
+      en: "The Church is the congregation of all baptized persons united in the same true faith, the same sacrifice, and the same sacraments, under the authority of the Sovereign Pontiff and the bishops in communion with him.",
+      la: "Ecclesia est congregatio omnium fidelium baptizatorum eandem fidem profitentium, eorundem sacramentorum participum, sub regimine Romani Pontificis.",
+      q: "Who is the invisible Head of the Church, and who is His visible Vicar on earth?",
+      opts: ["Jesus Christ is the invisible Head; the Pope is His visible Vicar on earth", "The Pope is the sole head without Christ", "Each nation has its own independent head"],
+      ans: 0,
+      why: "Christ governs His Church invisibly as Head and visibly through the Successor of St. Peter."
+    },
+    {
+      num: 12,
+      topic: "On the Attributes and Marks of the Church",
+      en: "The chief attributes of the Church are Authority, Infallibility, and Indefectibility. Her four marks by which she is known to all are One, Holy, Catholic, and Apostolic.",
+      la: "Attributa Ecclesiae sunt Auctoritas, Infallibilitas et Indefectibilitas; quatuor vero notae eius sunt Una, Sancta, Catholica et Apostolica.",
+      q: "What does the infallibility of the Church mean?",
+      opts: ["That the Church cannot err when teaching doctrine on faith or morals", "That churchmen never commit personal sins", "That the Church changes doctrine every century"],
+      ans: 0,
+      why: "Infallibility preserves the Church from error in defining matters of faith and morals."
+    },
+    {
+      num: 13,
+      topic: "On the Sacraments in General",
+      en: "A Sacrament is an outward sign instituted by Christ to give grace. Every Sacrament requires proper matter, exact form, and a minister acting with the intention of doing what the Church does.",
+      la: "Sacramentum est signum sensibile a Christo institutum ad gratiam conferendam, constans ex materia, forma et intentione ministri.",
+      q: "What are the three things necessary to constitute a Sacrament?",
+      opts: ["An outward sign, institution by Christ, and the power of giving grace", "A sermon, a choir, and a candle", "Only an inner feeling of faith"],
+      ans: 0,
+      why: "A Sacrament is an outward sign instituted by Christ that confers the grace it signifies."
+    },
+    {
+      num: 14,
+      topic: "On Baptism",
+      en: "Baptism is a Sacrament that cleanses us from original sin, makes us Christians, children of God, and heirs of heaven. It is conferred by pouring natural water while saying: 'I baptize thee in the name of the Father, and of the Son, and of the Holy Ghost.'",
+      la: "Baptismus est Sacramentum quod nos a peccato originali mundat, Christianos, filios Dei et heredes caeli efficit.",
+      q: "What is the matter and form of Baptism?",
+      opts: ["Natural water and the Trinitarian invocation ('I baptize thee in the name of the Father...')", "Blessed oil and a silent blessing", "Holy water sprinkled without words"],
+      ans: 0,
+      why: "Valid Baptism requires natural water and the Trinitarian formula."
+    },
+    {
+      num: 15,
+      topic: "On Confirmation",
+      en: "Confirmation is a Sacrament through which we receive the Holy Ghost to make us strong and perfect Christians and soldiers of Jesus Christ. It imprints an indelible spiritual character on the soul.",
+      la: "Confirmatio est Sacramentum per quod Spiritum Sanctum accipimus ut fortes et perfecti Christiani ac milites Iesu Christi efficiamur.",
+      q: "Which Sacraments imprint an indelible character and can be received only once?",
+      opts: ["Baptism, Confirmation, and Holy Orders", "Penance and Holy Eucharist", "Matrimony and Extreme Unction"],
+      ans: 0,
+      why: "Baptism, Confirmation, and Holy Orders mark the soul forever and are never repeated."
+    },
+    {
+      num: 16,
+      topic: "On the Gifts and Fruits of the Holy Ghost",
+      en: "The seven Gifts of the Holy Ghost are Wisdom, Understanding, Counsel, Fortitude, Knowledge, Piety, and Fear of the Lord. They dispose the soul to follow divine inspirations promptly.",
+      la: "Septem dona Spiritus Sancti sunt Sapientia, Intellectus, Consilium, Fortitudo, Scientia, Pietas et Timor Domini.",
+      q: "How many are the Gifts of the Holy Ghost?",
+      opts: ["Seven", "Five", "Twelve"],
+      ans: 0,
+      why: "Isaiah 11:2–3 and Catholic tradition enumerate seven Gifts of the Holy Ghost."
+    },
+    {
+      num: 17,
+      topic: "On the Sacrament of Penance",
+      en: "Penance is a Sacrament in which the sins committed after Baptism are forgiven through the absolution of a duly authorized priest when the penitent has contrition, confession, and purpose of amendment.",
+      la: "Poenitentia est Sacramentum in quo peccata post Baptismum commissa per absolutionem sacerdotis remittuntur.",
+      q: "What are the acts required on the part of the penitent in Penance?",
+      opts: ["Contrition, confession, and satisfaction", "Only telling a friend about one's faults", "Fasting for forty days before entering the church"],
+      ans: 0,
+      why: "The remote matter of Penance consists of the penitent's contrition, confession, and satisfaction."
+    },
+    {
+      num: 18,
+      topic: "On Contrition",
+      en: "Contrition is a hearty sorrow and detestation of sin for having offended God, with a firm purpose of sinning no more. Perfect contrition arises from the love of God above all things; imperfect contrition (attrition) arises from fear of hell or the ugliness of sin.",
+      la: "Contritio est animi dolor ac detestatio de peccato commisso, cum proposito non peccandi de cetero.",
+      q: "What is the difference between perfect and imperfect contrition?",
+      opts: ["Perfect contrition springs from the love of God above all things; imperfect contrition springs from fear of punishment or deformity of sin", "Perfect contrition means never feeling tempted again", "Imperfect contrition requires no intention to stop sinning"],
+      ans: 0,
+      why: "Both require a firm purpose of amendment, differing in their primary supernatural motive."
+    },
+    {
+      num: 19,
+      topic: "On Confession",
+      en: "Confession is the telling of our sins to an authorized priest for the purpose of obtaining forgiveness. To make a good confession we must examine our conscience, have true sorrow, resolve to avoid sin, tell all mortal sins in number and kind, and perform our penance.",
+      la: "Confessio est accusatio peccatorum sacerdoti legitime approbato facta ad veniam obtinendam.",
+      q: "What happens if a person willfully conceals a mortal sin in Confession?",
+      opts: ["The confession is invalid and the person commits a grave sacrilege", "The hidden sin is forgiven anyway", "It counts as a venial oversight"],
+      ans: 0,
+      why: "Willfully hiding a mortal sin invalidates the absolution and adds the sin of sacrilege."
+    },
+    {
+      num: 20,
+      topic: "On the Manner of Making a Good Confession",
+      en: "Before entering the confessional, pray to the Holy Ghost for light, examine your conscience carefully by the Commandments, excite true contrition, confess humbly and clearly, and say the Act of Contrition.",
+      la: "Ante confessionem lumen Spiritus Sancti implora, conscientiam examina, contritionem excita, peccata humiliter confitere et actum contritionis recita.",
+      q: "What should we do immediately after leaving the confessional?",
+      opts: ["Thank God for His mercy and faithfully perform the penance enjoined by the priest", "Forget the penance until next year", "Discuss other people's sins"],
+      ans: 0,
+      why: "Thanksgiving and prompt fulfillment of the sacramental penance complete the penitent's duty."
+    },
+    {
+      num: 21,
+      topic: "On Indulgences",
+      en: "An indulgence is the remission before God of the temporal punishment due to sins whose guilt has already been forgiven, granted by the Church out of the treasury of the merits of Christ and the Saints.",
+      la: "Indulgentia est remissio coram Deo poenae temporalis pro peccatis quoad culpam iam deletis, quam Ecclesia ex thesauro meritorum Christi et Sanctorum concedit.",
+      q: "Does an indulgence forgive the guilt of mortal sin?",
+      opts: ["No—an indulgence remits temporal punishment only after the guilt of sin has been forgiven", "Yes, it replaces Confession", "Yes, it permits future sins"],
+      ans: 0,
+      why: "Indulgences never forgive the guilt of sin; they remit temporal punishment due to forgiven sins."
+    },
+    {
+      num: 22,
+      topic: "On the Holy Eucharist",
+      en: "The Holy Eucharist is the Sacrament which contains the Body and Blood, Soul and Divinity, of our Lord Jesus Christ under the appearances of bread and wine. At the words of Consecration, the whole substance of bread and wine is changed into Christ.",
+      la: "Eucharistia est Sacramentum quod sub speciebus panis et vini vere, realiter et substantialiter continet Corpus et Sanguinem, animam et divinitatem Domini nostri Iesu Christi.",
+      q: "What remains of the bread and wine after the Consecration?",
+      opts: ["Only the appearances (species/accidents) of bread and wine", "Both the substance of bread and the Body of Christ", "Nothing at all, not even appearances"],
+      ans: 0,
+      why: "Through Transubstantiation, only the outward appearances (species) remain."
+    },
+    {
+      num: 23,
+      topic: "On the Ends for Which the Holy Eucharist Was Instituted",
+      en: "Christ instituted the Holy Eucharist to be the perpetual Sacrifice of the New Law, to be the spiritual food of our souls in Holy Communion, and to remain always with us in the tabernacle as the object of our adoration.",
+      la: "Christus Eucharistiam instituit ut sit perpetuum Novae Legis Sacrificium, cibus spiritualis animarum nostrarum, et praesentia realis adoranda.",
+      q: "What is required to receive Holy Communion worthily?",
+      opts: ["To be in the state of sanctifying grace and to observe the Eucharistic fast", "Only to be hungry", "No spiritual preparation is needed"],
+      ans: 0,
+      why: "Receiving in mortal sin is a sacrilege; the soul must be in the state of grace and observe the fast."
+    },
+    {
+      num: 24,
+      topic: "On the Sacrifice of the Mass",
+      en: "The Mass is the unbloody sacrifice of the Body and Blood of Christ. It is offered for four ends: Adoration, Thanksgiving, Propitiation (appeasing God for sins), and Impetration (obtaining graces).",
+      la: "Missa est sacrificium incruentum Corporis et Sanguinis Christi, oblatum ad Deum adorandum, gratias agendas, peccata propitianda et beneficia impetranda.",
+      q: "What are the four ends for which the Sacrifice of the Mass is offered?",
+      opts: ["Adoration, Thanksgiving, Propitiation, and Impetration", "Singing, preaching, reading, and collecting", "Memory, fellowship, music, and rest"],
+      ans: 0,
+      why: "Every Mass fulfills the four supreme ends of sacrifice: Latreutic, Eucharistic, Propitiatory, and Impetratory."
+    },
+    {
+      num: 25,
+      topic: "On Extreme Unction and Holy Orders",
+      en: "Extreme Unction gives grace, comfort, and strength to the dangerously ill, remitting remaining sins and sometimes restoring bodily health. Holy Orders confers sacred power on bishops, priests, and ministers to offer Sacrifice and administer the Sacraments.",
+      la: "Extrema Unctio infirmis in periculo mortis gratiam et levamen confert; Ordo sacer potestatem sacram ad sacrificandum et sacramenta administranda tribuit.",
+      q: "Who is the proper recipient of Extreme Unction?",
+      opts: ["A baptized person who has reached the use of reason and is in danger of death from sickness or old age", "Any healthy child before First Communion", "Anyone embarking on a vacation"],
+      ans: 0,
+      why: "Extreme Unction is instituted for the faithful in danger of death from bodily illness or old age."
+    },
+    {
+      num: 26,
+      topic: "On Matrimony",
+      en: "Matrimony is the Sacrament that sanctifies the lawful union of a Christian man and a Christian woman, giving them grace to love one another holily and bring up their children in the fear and love of God. Valid Christian marriage is indissoluble until death.",
+      la: "Matrimonium est Sacramentum quod legitimam maris et feminae coniunctionem sanctificat et gratiam ad prolem christiane educandam confert.",
+      q: "Can a valid, consummated Christian marriage ever be dissolved by any human power?",
+      opts: ["No—'What therefore God hath joined together, let no man put asunder' (Mark 10:9)", "Yes, whenever the couple disagrees", "Yes, by civil court decree alone"],
+      ans: 0,
+      why: "Unity and indissolubility are essential properties of Christian Matrimony."
+    },
+    {
+      num: 27,
+      topic: "On the Sacramentals",
+      en: "Sacramentals are sacred things or actions set apart or blessed by the Church—such as the Sign of the Cross, holy water, blessed candles, ashes, palms, rosaries, and scapulars—to excite pious dispositions and obtain spiritual and temporal favors through the Church's prayers.",
+      la: "Sacramentalia sunt res vel actiones ab Ecclesia benedictae ad pietatem excitandam et beneficia per orationem Ecclesiae impetranda.",
+      q: "How do Sacramentals differ from the seven Sacraments?",
+      opts: ["Sacraments were instituted by Christ and give grace of themselves; Sacramentals were instituted by the Church and work through the Church's prayers and the user's devotion", "Sacramentals are an eighth Sacrament", "There is no difference"],
+      ans: 0,
+      why: "Sacraments confer grace ex opere operato by Christ's institution; Sacramentals act ex opere operantis Ecclesiae."
+    },
+    {
+      num: 28,
+      topic: "On Prayer",
+      en: "Prayer is the lifting up of our minds and hearts to God to adore Him, to thank Him for His benefits, to ask His forgiveness, and to beg of Him all the graces we need whether for soul or body.",
+      la: "Oratio est elevatio mentis et cordis in Deum ad eum adorandum, gratias agendas, veniam petendam et gratias necessarias implorandas.",
+      q: "Which prayer did Our Lord Jesus Christ Himself teach us?",
+      opts: ["The Our Father (Lord's Prayer)", "The Memorare", "The Angelus"],
+      ans: 0,
+      why: "Christ taught the Pater Noster (Our Father) as the model of all Christian prayer."
+    },
+    {
+      num: 29,
+      topic: "On the Commandments of God",
+      en: "God gave the Ten Commandments to Moses on Mount Sinai, and Christ confirmed and perfected them in the New Law, summing them up in the twofold precept of charity: loving God above all things and our neighbor as ourselves for the love of God.",
+      la: "Deus decem Praecepta Moysi in monte Sinai dedit, quae Christus confirmavit et in gemino caritatis praecepto summavit.",
+      q: "Can we be saved without keeping the Commandments of God?",
+      opts: ["No—Our Lord said: 'If thou wilt enter into life, keep the commandments' (Matthew 19:17)", "Yes, faith alone without obedience suffices", "Only priests are bound by the Commandments"],
+      ans: 0,
+      why: "Obedience to God's Commandments is indispensable for salvation."
+    },
+    {
+      num: 30,
+      topic: "On the First Commandment",
+      en: "'I am the Lord thy God: thou shalt not have strange gods before Me.' The First Commandment commands us to offer to God alone the supreme worship of adoration (latria) by faith, hope, charity, and religion, and forbids idolatry, superstition, and sacrilege.",
+      la: "Primum Praeceptum iubet ut uni Deo cultum latriae per fidem, spem, caritatem et religionem exhibeamus, prohibens idololatriam et superstitionem.",
+      q: "What kind of worship belongs to God alone?",
+      opts: ["Supreme adoration (latria)", "Veneration given to the Saints (dulia)", "Civic respect"],
+      ans: 0,
+      why: "Adoration (latria) is due strictly and exclusively to God."
+    },
+    {
+      num: 31,
+      topic: "On the Honor and Invocation of the Saints",
+      en: "We honor the Blessed Virgin Mary (hyperdulia) and the Angels and Saints (dulia) because of their closeness to God, and we ask their intercession. Sacred images and relics are honored relatively, with reference to the holy persons they represent.",
+      la: "Beata Virgo Maria cultu hyperduliae, Sancti vero cultu duliae honorantur, eorumque intercessio apud Deum imploratur.",
+      q: "Do Catholics adore the Saints or sacred images?",
+      opts: ["No—we adore God alone; we honor the Saints as God's friends and ask them to pray for us", "Yes, we give them the same worship as God", "We are forbidden to keep images of Christ"],
+      ans: 0,
+      why: "Catholic theology strictly distinguishes adoration of God from veneration and invocation of the Saints."
+    },
+    {
+      num: 32,
+      topic: "On the Second and Third Commandments",
+      en: "The Second Commandment commands reverence for God's Holy Name, lawful oaths, and vows, forbidding blasphemy, perjury, and profane cursing. The Third Commandment commands us to keep holy the Lord's Day (Sunday) by hearing Mass devoutly and resting from unnecessary servile work.",
+      la: "Secundum Praeceptum reverentiam erga Nomen Dei praecipit; Tertium iubet diem Dominicam per auditionem Missae et abstinentiam ab operibus servilibus sanctificare.",
+      q: "How are Catholics obliged to sanctify Sunday under the Third Commandment?",
+      opts: ["By assisting devoutly at Holy Mass and abstaining from unnecessary servile work", "By working overtime as usual", "Only by reading a newspaper at home"],
+      ans: 0,
+      why: "Hearing Mass and resting from unnecessary servile labor sanctify the Lord's Day."
+    },
+    {
+      num: 33,
+      topic: "On the Fourth, Fifth, and Sixth Commandments",
+      en: "The Fourth Commandment requires children to honor, love, and obey their parents and lawful superiors. The Fifth forbids murder, suicide, fighting, hatred, and scandal. The Sixth commands purity and chastity in thought, word, and deed.",
+      la: "Quartum Praeceptum honorem erga parentes et superiores exigit; Quintum homicidium et odium prohibet; Sextum castitatem et puritatem praecipit.",
+      q: "What does the Fifth Commandment forbid besides actual murder?",
+      opts: ["Suicide, fighting, anger, hatred, revenge, and giving scandal", "Self-defense in extreme necessity", "Just punishment by lawful authority"],
+      ans: 0,
+      why: "The Fifth Commandment protects both bodily and spiritual life against violence, hatred, and scandal."
+    },
+    {
+      num: 34,
+      topic: "On the Seventh, Eighth, Ninth, and Tenth Commandments",
+      en: "The Seventh Commandment forbids stealing, fraud, and unjust damage, requiring restitution of ill-gotten goods. The Eighth forbids lying, detraction, calumny, and rash judgment. The Ninth and Tenth forbid impure desires and covetousness of our neighbor's goods.",
+      la: "Septimum furtum prohibet et restitutionem iubet; Octavum mendacium et detractionem vetat; Nonum et Decimum pravas cupiditates cohibent.",
+      q: "What is required of a person who has stolen or unjustly damaged another's property?",
+      opts: ["Restitution—restoring the stolen goods or repairing the damage as soon as possible", "Simply feeling sorry without returning the property", "Keeping the goods if nobody noticed"],
+      ans: 0,
+      why: "A sin against justice is not forgiven unless restitution is made when possible."
+    },
+    {
+      num: 35,
+      topic: "On the Commandments of the Church",
+      en: "The six Chief Commandments of the Church oblige us: (1) to hear Mass on Sundays and holydays of obligation; (2) to fast and abstain on appointed days; (3) to confess our sins at least once a year; (4) to receive Holy Communion during Easter time; (5) to contribute to the support of our pastors; and (6) not to marry persons within forbidden degrees or solemnize marriage at forbidden times.",
+      la: "Praecepta Ecclesiae iubent Missam audire diebus festis, ieiunare et abstinere, semel in anno confiteri, in Paschate communicare, et Ecclesiae subvenire.",
+      q: "When are Catholics strictly bound to receive Holy Communion by Church precept?",
+      opts: ["At least once a year, during the Easter time", "Only once in a lifetime", "Only on Christmas Eve"],
+      ans: 0,
+      why: "The Easter Duty requires worthy reception of Holy Communion at least once each year during Paschal time."
+    },
+    {
+      num: 36,
+      topic: "On the Last Judgment and the Resurrection of the Body",
+      en: "At the moment of death each soul undergoes the Particular Judgment. At the end of the world, all the dead shall rise with their own bodies, and Christ will come in majesty to conduct the General Judgment before all angels and men.",
+      la: "In morte fit Iudicium Particulare; in fine mundi omnes mortui resurgent et Christus ad Iudicium Generale veniet.",
+      q: "What is the difference between the Particular Judgment and the General Judgment?",
+      opts: ["The Particular Judgment takes place immediately after each person's death; the General Judgment takes place at the end of the world for all mankind together", "There is only one judgment, a thousand years after death", "Only sinners are judged"],
+      ans: 0,
+      why: "Each soul is judged individually at death, and publicly vindicated before all creation at the General Judgment."
+    },
+    {
+      num: 37,
+      topic: "On Hell, Purgatory, and Heaven",
+      en: "Those who die in mortal sin descend immediately into hell for everlasting punishment. Those who die in grace but still owe temporal punishment or have venial stains are purified in purgatory before entering heaven, where the blessed enjoy the Beatific Vision of God forever.",
+      la: "Qui in peccato mortali decedunt in infernum descendunt; qui in gratia sed cum poena temporali in purgatorio purificantur antequam in caelum intrent.",
+      q: "Who are detained in Purgatory?",
+      opts: ["Souls that die in the state of grace, yet still have venial sins or temporal punishment due to forgiven sins", "Souls that die in unrepented mortal sin", "Baptized infants who die before reaching the use of reason"],
+      ans: 0,
+      why: "Purgatory purifies souls saved in Christ's grace before they enter the spotless glory of heaven."
+    }
+  ];
+
+  const ACADEMY_ITEMS = [];
+
+  BC37_TOPICS.slice(0, 33).forEach((t, i) => {
+    const n = i + 1;
+    ACADEMY_ITEMS.push({
+      id: `bc1-${n}`,
+      category: "Baltimore Catechism No. 1",
+      title: `BC 1 • Lesson ${n}: ${t.topic}`,
+      summaryEn: `[First Communion Foundation — Lesson ${n} of 33] ${t.en}`,
+      summaryLa: t.la,
+      quiz: [{ q: `[BC 1 • L${n}] ${t.q}`, options: t.opts, answer: t.ans, why: t.why }]
+    });
+  });
+
+  BC37_TOPICS.forEach((t) => {
+    ACADEMY_ITEMS.push({
+      id: `bc2-${t.num}`,
+      category: "Baltimore Catechism No. 2",
+      title: `BC 2 • Lesson ${t.num}: ${t.topic}`,
+      summaryEn: `[Confirmation Standard — Lesson ${t.num} of 37] ${t.en}`,
+      summaryLa: t.la,
+      quiz: [{ q: `[BC 2 • L${t.num}] ${t.q}`, options: t.opts, answer: t.ans, why: t.why }]
+    });
+  });
+
+  BC37_TOPICS.forEach((t) => {
+    ACADEMY_ITEMS.push({
+      id: `bc3-${t.num}`,
+      category: "Baltimore Catechism No. 3",
+      title: `BC 3 • Lesson ${t.num}: ${t.topic}`,
+      summaryEn: `[Adult Convert & Post-Confirmation — Lesson ${t.num} of 37] ${t.en} Supported by Sacred Scripture and the constant teaching of the Church.`,
+      summaryLa: t.la,
+      quiz: [{ q: `[BC 3 • L${t.num}] ${t.q}`, options: t.opts, answer: t.ans, why: t.why }]
+    });
+  });
+
+  BC37_TOPICS.forEach((t) => {
+    ACADEMY_ITEMS.push({
+      id: `bc4-${t.num}`,
+      category: "Baltimore Catechism No. 4",
+      title: `BC 4 (Kinkead) • Lesson ${t.num}: ${t.topic}`,
+      summaryEn: `[Dogmatic & Theological Commentary — Lesson ${t.num} of 37] ${t.en} Fr. Kinkead's explanation expounds the precise theological distinctions, scriptural proofs, and practical moral applications of this doctrine.`,
+      summaryLa: t.la,
+      quiz: [{ q: `[BC 4 • L${t.num}] ${t.q}`, options: t.opts, answer: t.ans, why: t.why }]
+    });
+  });
+
+  const FULL_ROMAN_CATECHISM = [
+    {
+      id: "rc-1-0",
+      title: "Roman Catechism • Part I, Ch. 1: Preface on Sacred Doctrine & Faith",
+      en: "The Roman Catechism opens by explaining the duty of pastors to instruct the faithful in the truths of salvation, distinguishing human philosophy from divine revelation contained in Sacred Scripture and Apostolic Tradition, and setting forth the fourfold division of Christian doctrine: Creed, Sacraments, Commandments, and Prayer.",
+      la: "Catechismus Romanus, Pars I, Cap. I: De doctrinae christianae necessitate et quadripartita divisione—Symbolum, Sacramenta, Decalogus et Oratio.",
+      q: "What are the two sources of Divine Revelation set forth at the opening of the Roman Catechism?",
+      opts: ["Sacred Scripture and Apostolic Tradition", "Private visions and secular philosophy", "Civil legislation and custom"],
+      ans: 0,
+      why: "All Catholic doctrine is drawn from the Word of God written (Scripture) and unwritten (Apostolic Tradition)."
+    },
+    {
+      id: "rc-1-1",
+      title: "Roman Catechism • Part I, Ch. 2: Article I — 'I Believe in God the Father Almighty, Creator'",
+      en: "Expounds the act of supernatural faith—firmly assenting without hesitation to all God has revealed—and contemplates the Divine Unity, the Fatherhood of the First Person, and creation of all things visible and invisible out of nothing.",
+      la: "Pars I, Cap. II: De Primo Articulo Symboli — 'Credo in Deum Patrem omnipotentem, Creatorem caeli et terrae.'",
+      q: "How did God create the universe according to Article I of the Roman Catechism?",
+      opts: ["Out of nothing (ex nihilo) by His almighty power", "Out of pre-existing eternal matter", "By necessity rather than free goodness"],
+      ans: 0,
+      why: "God freely created all spiritual and material beings out of nothing."
+    },
+    {
+      id: "rc-1-2",
+      title: "Roman Catechism • Part I, Ch. 3: Article II — 'And in Jesus Christ, His Only Son, Our Lord'",
+      en: "Explains the sacred names Jesus ('Savior') and Christ ('Anointed'—Priest, Prophet, and King), His eternal generation as the Only-Begotten Son of the Father, and His sovereign Lordship over creation and the redeemed.",
+      la: "Pars I, Cap. III: De Secundo Articulo — 'Et in Iesum Christum, Filium eius unicum, Dominum nostrum.'",
+      q: "What do the names 'Jesus' and 'Christ' signify in the Roman Catechism?",
+      opts: ["'Jesus' means Savior; 'Christ' means Anointed (as Priest, Prophet, and King)", "'Jesus' means Teacher; 'Christ' means Apostle", "Both are family surnames"],
+      ans: 0,
+      why: "Jesus signifies Savior (Matthew 1:21), and Christ signifies the Anointed One."
+    },
+    {
+      id: "rc-1-3",
+      title: "Roman Catechism • Part I, Ch. 4: Article III — 'Conceived by the Holy Ghost, Born of the Virgin Mary'",
+      en: "Teaches the mystery of the Incarnation: the Second Person of the Trinity assumed a human nature in the womb of the Blessed Virgin Mary by the operation of the Holy Ghost, preserving Mary's perpetual virginity before, during, and after childbirth.",
+      la: "Pars I, Cap. IV: De Tertio Articulo — 'Qui conceptus est de Spiritu Sancto, natus ex Maria Virgine.'",
+      q: "How does the Roman Catechism describe the virginity of the Mother of God?",
+      opts: ["She remained a spotless Virgin before, in, and after the birth of Christ", "She was a virgin only until Bethlehem", "Her motherhood was merely adoptive"],
+      ans: 0,
+      why: "Catholic faith confesses Mary's perpetual virginity (ante partum, in partu, post partum)."
+    },
+    {
+      id: "rc-1-4",
+      title: "Roman Catechism • Part I, Ch. 5: Article IV — 'Suffered Under Pontius Pilate, Was Crucified, Died, and Was Buried'",
+      en: "Details the voluntary Passion and Death of Christ, showing that He suffered in His human nature while His Divinity remained united to both body and soul, offering an infinite satisfaction for the sins of the world.",
+      la: "Pars I, Cap. V: De Quarto Articulo — 'Passus sub Pontio Pilato, crucifixus, mortuus et sepultus.'",
+      q: "Why did Christ's Passion possess infinite value to atone for sin?",
+      opts: ["Because His human sufferings were the actions and sufferings of a Divine Person", "Because Pilate signed a Roman decree", "Because His divine nature itself died"],
+      ans: 0,
+      why: "While Christ suffered and died in His human nature, the Person who suffered is the Eternal Son of God."
+    },
+    {
+      id: "rc-1-5",
+      title: "Roman Catechism • Part I, Ch. 6: Article V — 'He Descended into Hell; the Third Day He Rose Again'",
+      en: "Clarifies that 'hell' here signifies the Limbo of the Fathers (Limbus Patrum), where the souls of the just awaited redemption until Christ announced their liberation, followed by His glorious, bodily Resurrection on Easter Sunday.",
+      la: "Pars I, Cap. VI: De Quinto Articulo — 'Descendit ad inferos, tertia die resurrexit a mortuis.'",
+      q: "To which abode did Christ's soul descend between His death and Resurrection?",
+      opts: ["To the Limbo of the Fathers, to liberate the souls of the just who awaited Him", "To the hell of the damned to suffer punishment", "Nowhere, as His soul ceased to exist"],
+      ans: 0,
+      why: "Christ descended to the Limbo of the Fathers (sinus Abrahae) to bring the joy of redemption to the Old Testament just."
+    },
+    {
+      id: "rc-1-6",
+      title: "Roman Catechism • Part I, Ch. 7: Article VI — 'He Ascended into Heaven, Sitteth at the Right Hand of God'",
+      en: "Expounds Christ's triumphant Ascension body and soul into heaven by His own power, and explains 'sitting at the right hand of the Father' as His supreme royal and judicial glory even in His sacred humanity.",
+      la: "Pars I, Cap. VII: De Sexto Articulo — 'Ascendit ad caelos, sedet ad dexteram Dei Patris omnipotentis.'",
+      q: "What does 'sitteth at the right hand of God the Father Almighty' signify?",
+      opts: ["Christ's supreme honor, royal power, and judicial authority in heaven", "That God the Father has a physical body with hands", "That Christ ceased to intercede for us"],
+      ans: 0,
+      why: "The 'right hand of the Father' denotes supreme majesty, power, and glory."
+    },
+    {
+      id: "rc-1-7",
+      title: "Roman Catechism • Part I, Ch. 8: Article VII — 'From Thence He Shall Come to Judge the Living and the Dead'",
+      en: "Explains Christ's twofold office as Judge: the Particular Judgment of every soul immediately upon death, and the visible General Judgment at the end of time vindicating Divine Providence before all creation.",
+      la: "Pars I, Cap. VIII: De Septimo Articulo — 'Inde venturus est iudicare vivos et mortuos.'",
+      q: "Who has been appointed by the Father as Judge of the living and the dead?",
+      opts: ["Jesus Christ, true God and true Man", "The archangel Michael", "Earthly rulers"],
+      ans: 0,
+      why: "All judgment has been given to the Son (John 5:22)."
+    },
+    {
+      id: "rc-1-8",
+      title: "Roman Catechism • Part I, Ch. 9: Article VIII — 'I Believe in the Holy Ghost'",
+      en: "Teaches the full Divinity and distinct Personality of the Holy Ghost, proceeding eternally from the Father and the Son (Filioque), to whom the works of sanctification and interior grace are appropriated.",
+      la: "Pars I, Cap. IX: De Octavo Articulo — 'Credo in Spiritum Sanctum.'",
+      q: "From whom does the Holy Ghost eternally proceed?",
+      opts: ["From the Father and the Son as from one principle", "From the Father alone", "He was created by the Son"],
+      ans: 0,
+      why: "The Catholic Creed confesses that the Holy Ghost proceeds from the Father and the Son (Qui ex Patre Filioque procedit)."
+    },
+    {
+      id: "rc-1-9",
+      title: "Roman Catechism • Part I, Ch. 10: Article IX — 'The Holy Catholic Church, the Communion of Saints'",
+      en: "Defines the Church Militant, Suffering, and Triumphant, explains her visible hierarchy and four marks (One, Holy, Catholic, Apostolic), and expounds the Communion of Saints—the sharing of spiritual goods and graces among the faithful.",
+      la: "Pars I, Cap. X: De Nono Articulo — 'Sanctam Ecclesiam Catholicam, Sanctorum communionem.'",
+      q: "What is meant by the 'Communion of Saints' in the Roman Catechism?",
+      opts: ["The spiritual union and sharing of graces, prayers, and merits among the faithful on earth, in Purgatory, and in Heaven", "A once-a-year parish dinner", "Only canonized martyrs in heaven"],
+      ans: 0,
+      why: "Members of Christ's Mystical Body share in the Sacraments, prayers, and merits of the whole Church."
+    },
+    {
+      id: "rc-1-10",
+      title: "Roman Catechism • Part I, Ch. 11: Article X — 'The Forgiveness of Sins'",
+      en: "Affirms that Christ entrusted to His Church the keys of the kingdom and power to forgive all sins, however grave or numerous, through Baptism and the Sacrament of Penance.",
+      la: "Pars I, Cap. XI: De Decimo Articulo — 'Remissionem peccatorum.'",
+      q: "Is there any sin too great for the Church to forgive when a sinner repents?",
+      opts: ["No—Christ gave His Church power to forgive every sin in truly penitent souls", "Yes, sins committed after adulthood can never be forgiven", "Only venial sins can be forgiven"],
+      ans: 0,
+      why: "The power of the keys extends to all sins without exception in those who are properly disposed."
+    },
+    {
+      id: "rc-1-11",
+      title: "Roman Catechism • Part I, Ch. 12: Article XI — 'The Resurrection of the Body'",
+      en: "Teaches that at the Last Day all human bodies—both of the just and of the wicked—shall rise again reunited to their souls, the bodies of the blessed shining with impassibility, brightness, agility, and subtlety.",
+      la: "Pars I, Cap. XII: De Undecimo Articulo — 'Carnis resurrectionem.'",
+      q: "What are the four qualities of a glorified body in heaven taught by the Roman Catechism?",
+      opts: ["Impassibility, brightness (clarity), agility, and subtlety", "Wealth, strength, height, and age", "Invisibility, silence, sleep, and rest"],
+      ans: 0,
+      why: "Risen glorified bodies possess impassibility, brightness, agility, and subtlety."
+    },
+    {
+      id: "rc-1-12",
+      title: "Roman Catechism • Part I, Ch. 13: Article XII — 'And Life Everlasting'",
+      en: "Concludes the Creed by contrasting the eternal punishment of the reprobate with the supreme happiness of heaven: seeing God face to face in the Beatific Vision and possessing every good forever.",
+      la: "Pars I, Cap. XIII: De Duodecimo Articulo — 'Et vitam aeternam. Amen.'",
+      q: "In what does the essential happiness of life everlasting consist?",
+      opts: ["In the Beatific Vision—seeing and enjoying God face to face forever", "In earthly pleasures renewed", "In forgetting all who lived on earth"],
+      ans: 0,
+      why: "The Beatific Vision of the Triune God is the supreme essence of eternal beatitude."
+    },
+    {
+      id: "rc-2-1",
+      title: "Roman Catechism • Part II, Ch. 1: The Sacraments in General",
+      en: "Defines a Sacrament as a visible sign of invisible grace instituted for our sanctification, explaining matter, form, minister, valid intention, and ex opere operato efficacy.",
+      la: "Pars II, Cap. I: De Sacramentis in genere — de materia, forma, ministro et gratia sacramentali.",
+      q: "By whose power do the Sacraments produce grace in the soul?",
+      opts: ["By the power of Jesus Christ Himself acting through the sacred rite (ex opere operato)", "By the personal holiness of the priest alone", "By the eloquence of the sermon"],
+      ans: 0,
+      why: "Christ is the principal author and dispenser of sacramental grace."
+    },
+    {
+      id: "rc-2-2",
+      title: "Roman Catechism • Part II, Ch. 2: The Sacrament of Baptism",
+      en: "Expounds Baptism as the door of the Church: its matter (true water), form, ministers (ordinary and extraordinary in necessity), necessity for salvation, sponsors, and effects (remission of all guilt and punishment of sin, infusion of grace and virtues).",
+      la: "Pars II, Cap. II: De Sacramento Baptismi.",
+      q: "Who may validly baptize in case of urgent necessity when no priest or deacon is present?",
+      opts: ["Any person—man or woman—who uses true water and intends to do what the Church does", "Only a bishop", "Nobody under any circumstances"],
+      ans: 0,
+      why: "In danger of death, anyone having the right intention may validly confer Baptism."
+    },
+    {
+      id: "rc-2-3",
+      title: "Roman Catechism • Part II, Ch. 3: The Sacrament of Confirmation",
+      en: "Treats Confirmation as the perfection of Baptismal grace: consecrated Chrism (olive oil and balsam), imposition of hands, anointing on the forehead, ordinary minister (the Bishop), and strength to confess Christ boldly.",
+      la: "Pars II, Cap. III: De Sacramento Confirmationis.",
+      q: "Of what two ingredients is Sacred Chrism composed?",
+      opts: ["Olive oil and balsam, consecrated by a Bishop", "Water and salt", "Wine and frankincense"],
+      ans: 0,
+      why: "Sacred Chrism consists of pure olive oil mixed with fragrant balsam, blessed by the Bishop on Holy Thursday."
+    },
+    {
+      id: "rc-2-4",
+      title: "Roman Catechism • Part II, Ch. 4: The Sacrament & Sacrifice of the Holy Eucharist",
+      en: "Expounds the Real Presence, Transubstantiation, whole Christ under either species, proper disposition for Holy Communion, and the Mass as the true propitiatory Sacrifice of the New Law.",
+      la: "Pars II, Cap. IV: De Sacramento Eucharistiae et Sacrificio Missae.",
+      q: "Is Christ received whole and entire under the appearance of bread alone or wine alone?",
+      opts: ["Yes—Christ is living and indivisible, so His Body, Blood, Soul, and Divinity are wholly present under either species", "No, only half of Christ is present under one species", "Only during Easter Sunday"],
+      ans: 0,
+      why: "By concomitance, the whole living Christ is truly present under each species."
+    },
+    {
+      id: "rc-2-5",
+      title: "Roman Catechism • Part II, Ch. 5: The Sacrament of Penance",
+      en: "Explains Penance as a judicial tribunal instituted by Christ on Easter night (John 20:23): contrition, integral confession of mortal sins, priestly absolution, and satisfaction.",
+      la: "Pars II, Cap. V: De Sacramento Poenitentiae.",
+      q: "When did Christ institute the Sacrament of Penance and give His Apostles power to forgive sins?",
+      opts: ["On the evening of His Resurrection, breathing on them and saying: 'Whose sins you shall forgive, they are forgiven them' (John 20:22–23)", "At the wedding at Cana", "Before His Baptism in the Jordan"],
+      ans: 0,
+      why: "Christ conferred the power to remit and retain sins on Easter Sunday evening."
+    },
+    {
+      id: "rc-2-6",
+      title: "Roman Catechism • Part II, Ch. 6: The Sacrament of Extreme Unction",
+      en: "Expounds the anointing of the sick (James 5:14–15) with blessed olive oil on the five senses, removing the remnants of sin, strengthening the soul against final temptations, and restoring bodily health if expedient for salvation.",
+      la: "Pars II, Cap. VI: De Sacramento Extremae Unctionis.",
+      q: "Which New Testament Epistle explicitly records the Apostolic practice of Extreme Unction?",
+      opts: ["St. James (James 5:14–15)", "Philemon", "3 John"],
+      ans: 0,
+      why: "James 5:14–15 directs the elders/priests of the Church to anoint the sick with oil in the name of the Lord."
+    },
+    {
+      id: "rc-2-7",
+      title: "Roman Catechism • Part II, Ch. 7: The Sacrament of Holy Orders",
+      en: "Explains the twofold power of Order (over Christ's Real Body in the Eucharist and His Mystical Body in Penance), the minor and major orders culminating in the Priesthood and Episcopate, and the indelible priestly character.",
+      la: "Pars II, Cap. VII: De Sacramento Ordinis.",
+      q: "What are the two principal powers conferred in Sacred Priesthood?",
+      opts: ["Power to consecrate and offer the Body and Blood of Christ, and power to forgive sins", "Power to levy civil taxes and command armies", "Power to invent new dogmas"],
+      ans: 0,
+      why: "The Catholic priesthood is centered on the Holy Sacrifice of the Mass and the ministry of reconciliation."
+    },
+    {
+      id: "rc-2-8",
+      title: "Roman Catechism • Part II, Ch. 8: The Sacrament of Matrimony",
+      en: "Treats Matrimony as both natural contract and Sacrament signifying Christ's union with the Church (Ephesians 5:32), detailing its three blessings—offspring (proles), fidelity (fides), and indissoluble sacrament (sacramentum).",
+      la: "Pars II, Cap. VIII: De Sacramento Matrimonii.",
+      q: "What are the three goods (blessings) of Christian Matrimony listed in the Roman Catechism?",
+      opts: ["Offspring, conjugal fidelity, and the indissoluble sacramental bond", "Wealth, fame, and travel", "Temporary convenience"],
+      ans: 0,
+      why: "Following St. Augustine, the Roman Catechism enumerates proles, fides, et sacramentum."
+    },
+    {
+      id: "rc-3-0",
+      title: "Roman Catechism • Part III, Ch. 1: The Decalogue in General",
+      en: "Explains that the Ten Commandments express the eternal natural law written on the human heart, promulgated by God on Sinai, and confirmed by Christ as binding on all Christians.",
+      la: "Pars III, Cap. I: De Decalogo in genere.",
+      q: "Why are Christians still bound to keep the Ten Commandments?",
+      opts: ["Because they express the immutable natural law of God, which Christ came not to destroy but to fulfill", "Because Moses still rules civil courts", "Only as optional advice"],
+      ans: 0,
+      why: "The moral precepts of the Decalogue belong to the eternal natural law."
+    },
+    {
+      id: "rc-3-1",
+      title: "Roman Catechism • Part III, Ch. 2: The First Commandment",
+      en: "Commands faith, hope, charity, and interior and exterior divine worship (latria), explains proper veneration of Saints and sacred images, and condemns idolatry, divination, magic, and sacrilege.",
+      la: "Pars III, Cap. II: De Primo Praecepto.",
+      q: "Does the First Commandment forbid making images of Christ, the Blessed Virgin, or the Saints?",
+      opts: ["No—it forbids idols made to be adored as gods, while sacred images honor the holy persons they represent", "Yes, all religious art is forbidden", "Only painted images are allowed"],
+      ans: 0,
+      why: "God Himself commanded images of Cherubim on the Ark and the brazen serpent; only idolatry is forbidden."
+    },
+    {
+      id: "rc-3-2",
+      title: "Roman Catechism • Part III, Ch. 3: The Second Commandment",
+      en: "Commands reverence for God's Holy Name, explains lawful oaths (requiring truth, judgment, and justice) and religious vows, and forbids blasphemy, perjury, and rash swearing.",
+      la: "Pars III, Cap. III: De Secundo Praecepto.",
+      q: "What three companions must accompany a lawful oath according to Jeremias 4:2 and the Roman Catechism?",
+      opts: ["Truth, judgment (discretion), and justice", "Anger, haste, and pride", "Wealth, publicity, and profit"],
+      ans: 0,
+      why: "An oath must be sworn in truth, judgment, and justice."
+    },
+    {
+      id: "rc-3-3",
+      title: "Roman Catechism • Part III, Ch. 4: The Third Commandment",
+      en: "Explains why the Church transferred the weekly solemnity from the Jewish Sabbath to Sunday (the Lord's Day, commemorating the Resurrection and Pentecost) and details the duties of hearing Mass and avoiding servile work.",
+      la: "Pars III, Cap. IV: De Tertio Praecepto.",
+      q: "Why do Christians keep Sunday holy rather than the Saturday Sabbath?",
+      opts: ["By Apostolic tradition, honoring the Resurrection of Christ and the descent of the Holy Ghost on the first day of the week", "Because Saturday ceased to exist", "By a modern secular calendar reform"],
+      ans: 0,
+      why: "The Apostles sanctified the Lord's Day (Dies Dominica) in honor of Easter and Pentecost."
+    },
+    {
+      id: "rc-3-4",
+      title: "Roman Catechism • Part III, Ch. 5: The Fourth Commandment",
+      en: "Expounds the duties of children to honor, love, obey, and support their parents, extends this principle to spiritual pastors and lawful civil authorities, and sets forth the duties of parents toward their children.",
+      la: "Pars III, Cap. V: De Quarto Praecepto.",
+      q: "What are the primary duties of parents toward their children under the Fourth Commandment?",
+      opts: ["To provide for their bodily welfare, instruct them in the Faith, give good example, and correct their faults", "Only to leave them money", "To let them choose their own religion without guidance"],
+      ans: 0,
+      why: "Parents hold a sacred duty to form their children in Christian faith and virtue."
+    },
+    {
+      id: "rc-3-5",
+      title: "Roman Catechism • Part III, Ch. 6: The Fifth Commandment",
+      en: "Forbids murder, suicide, abortion, dueling, unjust anger, hatred, and spiritual scandal, while explaining lawful self-defense, just war, and public authority, and commanding forgiveness of injuries.",
+      la: "Pars III, Cap. VI: De Quinto Praecepto.",
+      q: "Why is giving scandal condemned under the Fifth Commandment?",
+      opts: ["Because leading another person into sin inflicts spiritual death upon their soul", "Because it causes minor embarrassment", "It is not related to the Fifth Commandment"],
+      ans: 0,
+      why: "Scandal destroys the spiritual life of grace in a neighbor's soul."
+    },
+    {
+      id: "rc-3-6",
+      title: "Roman Catechism • Part III, Ch. 7: The Sixth Commandment",
+      en: "Commands chastity according to one's state in life, forbids adultery and all sins against purity, and prescribes practical remedies: avoiding occasions of sin, custody of the senses, prayer, and frequent Sacraments.",
+      la: "Pars III, Cap. VII: De Sexto Praecepto.",
+      q: "What remedies does the Roman Catechism recommend for preserving purity?",
+      opts: ["Fleeing occasions of sin, guarding the eyes and senses, temperance, prayer, and frequent Confession and Communion", "Testing oneself in dangerous situations", "Relying on pride"],
+      ans: 0,
+      why: "Vigilance over the senses, fleeing occasions, and sacramental grace safeguard chastity."
+    },
+    {
+      id: "rc-3-7",
+      title: "Roman Catechism • Part III, Ch. 8: The Seventh Commandment",
+      en: "Protects lawful ownership, forbids theft, robbery, fraud, usury, and unjust wages, and insists on strict restitution before the sin is forgiven.",
+      la: "Pars III, Cap. VIII: De Septimo Praecepto.",
+      q: "What classic maxim of St. Augustine does the Roman Catechism cite regarding stolen goods?",
+      opts: ["'The sin is not forgiven unless what has been taken away is restored'", "'Possession is nine-tenths of morality'", "'Restitution is optional'"],
+      ans: 0,
+      why: "Non remittitur peccatum nisi restituatur ablatum—justice demands restitution when possible."
+    },
+    {
+      id: "rc-3-8",
+      title: "Roman Catechism • Part III, Ch. 9: The Eighth Commandment",
+      en: "Commands truthfulness and charity in speech, forbidding perjury, lying, detraction (revealing hidden faults without cause), calumny (slander), flattery, and rash judgment.",
+      la: "Pars III, Cap. IX: De Octavo Praecepto.",
+      q: "What is the difference between detraction and calumny?",
+      opts: ["Detraction needlessly reveals a neighbor's true hidden fault; calumny injures a neighbor's reputation by falsehood", "Both mean telling a joke", "Calumny is always truthful"],
+      ans: 0,
+      why: "Both unjustly wound a neighbor's good name, either through uncharitable disclosure of truth or through lies."
+    },
+    {
+      id: "rc-3-9",
+      title: "Roman Catechism • Part III, Ch. 10: The Ninth & Tenth Commandments",
+      en: "Explains how the final two Commandments go to the root of sin inside the heart—forbidding deliberate interior consent to impure desires (9th) and covetousness of another's goods (10th).",
+      la: "Pars III, Cap. X: De Nono et Decimo Praecepto.",
+      q: "How do the Ninth and Tenth Commandments differ from the Sixth and Seventh?",
+      opts: ["They forbid internal disordered desires and covetous thoughts even when no external act is committed", "They apply only to rulers", "They repeat the exact same words without new meaning"],
+      ans: 0,
+      why: "God's law governs the interior intentions and desires of the heart as well as outward deeds."
+    },
+    {
+      id: "rc-4-1",
+      title: "Roman Catechism • Part IV, Ch. 1: Necessity, Fruits & Conditions of Prayer",
+      en: "Expounds why prayer is necessary for salvation, distinguishes vocal and mental prayer, and explains the dispositions of good prayer: humility, faith, perseverance, forgiveness of others, and praying in Christ's Name.",
+      la: "Pars IV, Cap. I: De orationis necessitate, fructibus et conditionibus.",
+      q: "What are the two main forms of Christian prayer distinguished in the Roman Catechism?",
+      opts: ["Vocal prayer (expressed in words) and mental prayer (interior meditation and lifting of the heart)", "Public speeches and silent reading", "Singing and fasting"],
+      ans: 0,
+      why: "Christians pray both vocally with lips and heart and mentally in interior recollection."
+    },
+    {
+      id: "rc-4-2",
+      title: "Roman Catechism • Part IV, Ch. 2: Preface of the Lord's Prayer — 'Our Father Who Art in Heaven'",
+      en: "Contemplates why Christ taught us to call God 'Our Father' (inspiring filial confidence and fraternal charity toward all men) and 'who art in heaven' (lifting our minds above earthly things).",
+      la: "Pars IV, Cap. II: De Exordio Orationis Dominicae — 'Pater noster, qui es in caelis.'",
+      q: "Why did Christ teach us to say 'Our Father' rather than 'My Father'?",
+      opts: ["To remind us that all Christians are brethren, children of one Heavenly Father, bound to pray for one another", "Because God is not the Father of individuals", "Only for liturgical choirs"],
+      ans: 0,
+      why: "'Our Father' unites all the faithful in fraternal charity as members of God's family."
+    },
+    {
+      id: "rc-4-3",
+      title: "Roman Catechism • Part IV, Ch. 3: First & Second Petitions — 'Hallowed Be Thy Name; Thy Kingdom Come'",
+      en: "Explains the first petition—that God's glory and holiness be known, loved, and honored throughout the world—and the second petition—that Christ reign by grace in our souls now and in glory hereafter.",
+      la: "Pars IV, Cap. III: De Prima et Secunda Petitione — 'Sanctificetur nomen tuum; adveniat regnum tuum.'",
+      q: "For what threefold kingdom do we pray in 'Thy kingdom come'?",
+      opts: ["The spread of the Church on earth, the reign of God's grace in our souls, and the eternal kingdom of glory in heaven", "An earthly political empire", "Material prosperity"],
+      ans: 0,
+      why: "We pray for the triumph of the Church, the reign of grace within, and eternal glory."
+    },
+    {
+      id: "rc-4-4",
+      title: "Roman Catechism • Part IV, Ch. 4: Third & Fourth Petitions — 'Thy Will Be Done; Give Us This Day Our Daily Bread'",
+      en: "Expounds conformity to God's holy will on earth as the angels obey in heaven, and explains 'daily bread' as encompassing both bodily necessities and the supersubstantial Bread of the Holy Eucharist and Word of God.",
+      la: "Pars IV, Cap. IV: De Tertia et Quarta Petitione — 'Fiat voluntas tua; panem nostrum quotidianum da nobis hodie.'",
+      q: "What spiritual food above all is signified by 'our daily bread' in the Roman Catechism?",
+      opts: ["The Most Holy Eucharist (the Bread of Life) and the Word of God", "Luxury banquets", "Earthly gold"],
+      ans: 0,
+      why: "Alongside bodily sustenance, 'daily bread' (panem supersubstantialem) signifies the Holy Eucharist and divine truth."
+    },
+    {
+      id: "rc-4-5",
+      title: "Roman Catechism • Part IV, Ch. 5: Fifth Petition — 'And Forgive Us Our Trespasses As We Forgive'",
+      en: "Teaches humble acknowledgment of our daily faults and explains the strict condition attached by Christ: we must sincerely pardon those who have injured us if we ask mercy from God.",
+      la: "Pars IV, Cap. V: De Quinta Petitione — 'Et dimitte nobis debita nostra, sicut et nos dimittimus debitoribus nostris.'",
+      q: "What condition does Christ attach to our plea for forgiveness in the Fifth Petition?",
+      opts: ["That we forgive from our hearts those who have trespassed against us", "That we never ask forgiveness", "That we only forgive family members"],
+      ans: 0,
+      why: "Forgiving our neighbor is an essential condition for receiving God's pardon."
+    },
+    {
+      id: "rc-4-6",
+      title: "Roman Catechism • Part IV, Ch. 6: Sixth & Seventh Petitions — 'Lead Us Not into Temptation, But Deliver Us from Evil. Amen.'",
+      en: "Clarifies that God never tempts anyone to sin, but we beg Him not to permit us to be overcome by temptation, and finally implore deliverance from all spiritual and temporal evils, sealing the prayer with 'Amen.'",
+      la: "Pars IV, Cap. VI: De Sexta et Septima Petitione — 'Et ne nos inducas in tentationem, sed libera nos a malo. Amen.'",
+      q: "What does 'Lead us not into temptation' ask of God?",
+      opts: ["Not that we never be tested, but that God sustain us by grace so we never yield to sin", "That God stop tempting us Himself", "That we never have to practice virtue"],
+      ans: 0,
+      why: "God permits trials for our merit while granting grace never to be tempted beyond our strength (1 Cor. 10:13)."
+    }
+  ];
+
+  FULL_ROMAN_CATECHISM.forEach((rc, i) => {
+    ACADEMY_ITEMS.push({
+      id: rc.id,
+      category: "Roman Catechism",
+      title: `${rc.title} (${i + 1} of ${FULL_ROMAN_CATECHISM.length})`,
+      summaryEn: rc.en,
+      summaryLa: rc.la,
+      quiz: [{ q: rc.q, options: rc.opts, answer: rc.ans, why: rc.why }]
+    });
+  });
+
+  const ALL_73_BOOKS = [
+    { num: 1, testament: "Old Testament", name: "Genesis", chapters: 50, note: "Creation, Fall, Patriarchs, and Joseph." },
+    { num: 2, testament: "Old Testament", name: "Exodus", chapters: 40, note: "Deliverance from Egypt, Passover, and Mount Sinai." },
+    { num: 3, testament: "Old Testament", name: "Leviticus", chapters: 27, note: "Priesthood, sacrifices, and holiness laws." },
+    { num: 4, testament: "Old Testament", name: "Numbers", chapters: 36, note: "Journeyings in the desert toward the Promised Land." },
+    { num: 5, testament: "Old Testament", name: "Deuteronomy", chapters: 34, note: "Renewal of the Covenant and the Law before entering Canaan." },
+    { num: 6, testament: "Old Testament", name: "Josue", chapters: 24, note: "Conquest and division of the Promised Land." },
+    { num: 7, testament: "Old Testament", name: "Judges", chapters: 21, note: "Cycle of sin, oppression, repentance, and deliverance." },
+    { num: 8, testament: "Old Testament", name: "Ruth", chapters: 4, note: "Faithfulness of Ruth in the lineage of David and Christ." },
+    { num: 9, testament: "Old Testament", name: "1 Kings (1 Samuel)", chapters: 31, note: "Samuel the prophet, Saul, and young David." },
+    { num: 10, testament: "Old Testament", name: "2 Kings (2 Samuel)", chapters: 24, note: "Reign of King David and the covenant promise." },
+    { num: 11, testament: "Old Testament", name: "3 Kings (1 Kings)", chapters: 22, note: "Solomon's Temple and division of the kingdom." },
+    { num: 12, testament: "Old Testament", name: "4 Kings (2 Kings)", chapters: 25, note: "Elijah, Eliseus, kings of Israel and Juda, and exile." },
+    { num: 13, testament: "Old Testament", name: "1 Paralipomenon (1 Chronicles)", chapters: 29, note: "Genealogies and David's preparation for Temple worship." },
+    { num: 14, testament: "Old Testament", name: "2 Paralipomenon (2 Chronicles)", chapters: 36, note: "Solomon and the kings of Juda through the Babylonian exile." },
+    { num: 15, testament: "Old Testament", name: "1 Esdras (Ezra)", chapters: 10, note: "Return from exile and rebuilding of the Temple." },
+    { num: 16, testament: "Old Testament", name: "Nehemias (2 Esdras)", chapters: 13, note: "Rebuilding the walls of Jerusalem and restoring the Law." },
+    { num: 17, testament: "Old Testament", name: "Tobias (Tobit)", chapters: 14, note: "Deuterocanonical book of prayer, almsgiving, and Raphael's guidance." },
+    { num: 18, testament: "Old Testament", name: "Judith", chapters: 16, note: "Deuterocanonical book of pious trust and deliverance." },
+    { num: 19, testament: "Old Testament", name: "Esther", chapters: 16, note: "Queen Esther's intercession for her people (including Greek additions)." },
+    { num: 20, testament: "Old Testament", name: "Job", chapters: 42, note: "Patient endurance and trust in God amid suffering." },
+    { num: 21, testament: "Old Testament", name: "Psalms", chapters: 150, note: "Book of Psalms in traditional Vulgate/Douay-Rheims numbering." },
+    { num: 22, testament: "Old Testament", name: "Proverbs", chapters: 31, note: "Wisdom sayings for prudent and upright living." },
+    { num: 23, testament: "Old Testament", name: "Ecclesiastes", chapters: 12, note: "Vanity of earthly things and fear of God." },
+    { num: 24, testament: "Old Testament", name: "Canticle of Canticles", chapters: 8, note: "Mystical song of love between Christ and the Church/soul." },
+    { num: 25, testament: "Old Testament", name: "Wisdom", chapters: 19, note: "Deuterocanonical wisdom book praising divine wisdom and immortality." },
+    { num: 26, testament: "Old Testament", name: "Ecclesiasticus (Sirach)", chapters: 51, note: "Deuterocanonical book of practical, moral, and liturgical wisdom." },
+    { num: 27, testament: "Old Testament", name: "Isaias", chapters: 66, note: "Prophecies of the Emmanuel, the Suffering Servant, and the Messianic reign." },
+    { num: 28, testament: "Old Testament", name: "Jeremias", chapters: 52, note: "Prophet of the New Covenant written on the heart and fall of Jerusalem." },
+    { num: 29, testament: "Old Testament", name: "Lamentations", chapters: 5, note: "Elegies mourning the desolation of Jerusalem." },
+    { num: 30, testament: "Old Testament", name: "Baruch", chapters: 6, note: "Deuterocanonical prophetic book of repentance and wisdom (with Epistle of Jeremias)." },
+    { num: 31, testament: "Old Testament", name: "Ezechiel", chapters: 48, note: "Visions of God's glory, the valley of dry bones, and the restored Temple." },
+    { num: 32, testament: "Old Testament", name: "Daniel", chapters: 14, note: "Prophecies of kingdoms and Son of Man (including deuterocanonical sections)." },
+    { num: 33, testament: "Old Testament", name: "Osee (Hosea)", chapters: 14, note: "Faithful covenant love contrasted with spiritual infidelity." },
+    { num: 34, testament: "Old Testament", name: "Joel", chapters: 3, note: "Call to repentance and outpouring of the Spirit." },
+    { num: 35, testament: "Old Testament", name: "Amos", chapters: 9, note: "Call to justice and true worship." },
+    { num: 36, testament: "Old Testament", name: "Abdias (Obadiah)", chapters: 1, note: "Short prophecy on judgment and the Lord's kingdom." },
+    { num: 37, testament: "Old Testament", name: "Jonas (Jonah)", chapters: 4, note: "Mission to Ninive and sign of three days." },
+    { num: 38, testament: "Old Testament", name: "Micheas (Micah)", chapters: 7, note: "Prophecy of Bethlehem Ephrata as birthplace of the Ruler." },
+    { num: 39, testament: "Old Testament", name: "Nahum", chapters: 3, note: "Oracle against Ninive." },
+    { num: 40, testament: "Old Testament", name: "Habacuc", chapters: 3, note: "Faith amid trial: 'The just man liveth by his faith.'" },
+    { num: 41, testament: "Old Testament", name: "Sophonias (Zephaniah)", chapters: 3, note: "Day of the Lord and humble remnant." },
+    { num: 42, testament: "Old Testament", name: "Aggeus (Haggai)", chapters: 2, note: "Urging completion of the Temple." },
+    { num: 43, testament: "Old Testament", name: "Zacharias (Zechariah)", chapters: 14, note: "Messianic visions of the humble King and pierced side." },
+    { num: 44, testament: "Old Testament", name: "Malachias (Malachi)", chapters: 4, note: "Prophecy of the pure oblation offered in every place (Malachias 1:11)." },
+    { num: 45, testament: "Old Testament", name: "1 Machabees", chapters: 16, note: "Deuterocanonical history of faithful resistance under Judas Machabeus." },
+    { num: 46, testament: "Old Testament", name: "2 Machabees", chapters: 15, note: "Deuterocanonical history testifying to resurrection and prayers for the dead." },
+    { num: 47, testament: "New Testament", name: "St. Matthew", chapters: 28, note: "Gospel presenting Jesus as Messiah, New Lawgiver, and Founder of the Church." },
+    { num: 48, testament: "New Testament", name: "St. Mark", chapters: 16, note: "Concise Gospel emphasizing Christ's mighty works and Passion." },
+    { num: 49, testament: "New Testament", name: "St. Luke", chapters: 24, note: "Gospel of mercy, prayer, infancy narratives, and universal salvation." },
+    { num: 50, testament: "New Testament", name: "St. John", chapters: 21, note: "Gospel of the Eternal Word, the Bread of Life, and the Good Shepherd." },
+    { num: 51, testament: "New Testament", name: "Acts of the Apostles", chapters: 28, note: "Pentecost, apostolic preaching, councils, and missionary journeys." },
+    { num: 52, testament: "New Testament", name: "Romans", chapters: 16, note: "St. Paul's teaching on sin, grace, justification, and life in Christ." },
+    { num: 53, testament: "New Testament", name: "1 Corinthians", chapters: 16, note: "Church unity, the Eucharist and unworthy reception, and charity." },
+    { num: 54, testament: "New Testament", name: "2 Corinthians", chapters: 13, note: "Apostolic ministry, weakness made strong in grace, and consolation." },
+    { num: 55, testament: "New Testament", name: "Galatians", chapters: 6, note: "Freedom in Christ and faith working through charity." },
+    { num: 56, testament: "New Testament", name: "Ephesians", chapters: 6, note: "Christ as Head of the Church, His Mystical Body, and spiritual armor." },
+    { num: 57, testament: "New Testament", name: "Philippians", chapters: 4, note: "Joy in Christ and mind of humility." },
+    { num: 58, testament: "New Testament", name: "Colossians", chapters: 4, note: "Supremacy of Christ over all creation." },
+    { num: 59, testament: "New Testament", name: "1 Thessalonians", chapters: 5, note: "Sanctification, holiness, and hope in Christ's coming." },
+    { num: 60, testament: "New Testament", name: "2 Thessalonians", chapters: 3, note: "Holding fast to apostolic traditions taught by word or epistle." },
+    { num: 61, testament: "New Testament", name: "1 Timothy", chapters: 6, note: "Pastoral care, order in the Church, and the Church as pillar of truth." },
+    { num: 62, testament: "New Testament", name: "2 Timothy", chapters: 4, note: "Guarding the deposit of faith and enduring hardship for the Gospel." },
+    { num: 63, testament: "New Testament", name: "Titus", chapters: 3, note: "Sound doctrine, good works, and regeneration through Baptism." },
+    { num: 64, testament: "New Testament", name: "Philemon", chapters: 1, note: "Christian charity and brotherhood in Christ." },
+    { num: 65, testament: "New Testament", name: "Hebrews", chapters: 13, note: "Christ's eternal High Priesthood after the order of Melchisedech." },
+    { num: 66, testament: "New Testament", name: "St. James", chapters: 5, note: "Living faith shown by good works, prayer, and anointing of the sick." },
+    { num: 67, testament: "New Testament", name: "1 Peter", chapters: 5, note: "Living hope, holiness, and following Christ's example in suffering." },
+    { num: 68, testament: "New Testament", name: "2 Peter", chapters: 3, note: "True interpretation of prophecy and growth in grace and knowledge." },
+    { num: 69, testament: "New Testament", name: "1 John", chapters: 5, note: "Fellowship with God, light, love of brethren, and sin not unto death." },
+    { num: 70, testament: "New Testament", name: "2 John", chapters: 1, note: "Walking in truth and charity." },
+    { num: 71, testament: "New Testament", name: "3 John", chapters: 1, note: "Hospitality and faithfulness to the truth." },
+    { num: 72, testament: "New Testament", name: "St. Jude", chapters: 1, note: "Contending earnestly for the faith once delivered to the saints." },
+    { num: 73, testament: "New Testament", name: "Apocalypse (Revelation)", chapters: 22, note: "Liturgical visions of the Lamb, triumph of grace, and New Jerusalem." }
+  ];
+
+  ALL_73_BOOKS.forEach((b) => {
+    ACADEMY_ITEMS.push({
+      id: `dr-book-${b.num}`,
+      category: "Douay-Rheims Bible",
+      title: `Douay-Rheims • Book ${b.num}: ${b.name} (${b.chapters} ${b.chapters === 1 ? "Ch." : "Chs."})`,
+      summaryEn: `[${b.testament} — Book ${b.num} of 73] ${b.name} (${b.chapters} ${b.chapters === 1 ? "chapter" : "chapters"}) — ${b.note}`,
+      summaryLa: `Liber ${b.name} (${b.chapters} capita) — Vulgata Clementina, ad mentem Ecclesiae legendus.`,
+      quiz: [
+        {
+          q: `In the 73-book Douay-Rheims Bible, which section does ${b.name} belong to and how many chapters does it have?`,
+          options: [
+            `${b.testament} (${b.chapters} ${b.chapters === 1 ? "chapter" : "chapters"})`,
+            `Not part of the 73-book Catholic canon`,
+            `A modern book added in the 21st century`
+          ],
+          answer: 0,
+          why: `${b.name} is Book ${b.num} of 73 in the Douay-Rheims / Clementine Vulgate (${b.testament}, ${b.chapters} ${b.chapters === 1 ? "chapter" : "chapters"}).`
+        }
+      ]
+    });
+  });
+
+  const ORDERS_DATA = [
+    {
+      name: "Society of St. Pius X (SSPX)",
+      charism: "Preservation of the Traditional Latin Mass (1962), Catholic doctrine, and priestly formation.",
+      formation: "Postulancy → Seminary philosophy & theology → Diaconate & Priesthood (or Brothers/Sisters/Third Order).",
+      contact: "US District House: 11485 N. Farley Rd, Platte City, MO 64079 • St. Thomas Aquinas Seminary: 1208 Archbishop Lefebvre Ave, Dillwyn, VA 23936."
+    },
+    {
+      name: "Dominicans (Order of Preachers — O.P.)",
+      charism: "Contemplation and preaching sacred truth (Veritas) rooted in St. Thomas Aquinas.",
+      formation: "Postulancy → Novitiate → Simple & Solemn Profession (First, Second, and Third Orders).",
+      contact: "Inquire through traditional Dominican houses/priories or Third Order fraternities."
+    },
+    {
+      name: "Franciscans & Capuchins (O.F.M. / O.F.M. Cap.)",
+      charism: "Evangelical poverty, penance, and seraphic devotion to Christ Crucified.",
+      formation: "Postulancy → Novitiate → Temporary & Solemn Vows (Friars, Poor Clares, Secular/Third Order).",
+      contact: "Inquire through traditional Franciscan/Capuchin friaries or Third Order groups."
+    },
+    {
+      name: "Carmelites (O. Carm. / OCD)",
+      charism: "Contemplative prayer, interior recollection, and devotion to Our Lady of Mount Carmel.",
+      formation: "Postulancy → Novitiate → Simple & Solemn Profession (Monks, Nuns, Third Order Carmelites).",
+      contact: "Inquire through traditional Carmelite monasteries or Third Order communities."
+    },
+    {
+      name: "Benedictines (O.S.B.)",
+      charism: "Ora et labora (prayer and work) under the Rule of St. Benedict and solemn liturgical choir office.",
+      formation: "Postulancy → Novitiate → Temporary & Solemn Monastic Profession (plus Oblates).",
+      contact: "Our Lady of Guadalupe Monastery: 142 Joseph Blane Rd, Silver City, NM 88061."
+    }
+  ];
+
+  function easterDate(year) {
+    const a = year % 19, b = Math.floor(year / 100), c = year % 100;
+    const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+    const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+    const i = Math.floor(c / 4), k = c % 4;
+    const l = (32 + 2 * e + 2 * i - h - k) % 7;
+    const m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const month = Math.floor((h + l - 7 * m + 114) / 31);
+    const day = ((h + l - 7 * m + 114) % 31) + 1;
+    return new Date(year, month - 1, day);
+  }
+  const shiftDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const isSameYMD = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+
+  const MULTI_ORDER_FEASTS = {
+    "01-01": [{ name: "Octave of Christmas", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
+    "01-06": [{ name: "Epiphany of Our Lord", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
+    "01-15": [{ name: "St. Paul, First Hermit", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
+    "01-17": [
+      { name: "St. Anthony, Abbot", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" },
+      { name: "St. Anthony, Abbot (Monastic Feast)", rank: "2nd Class", litColor: "White", order: "benedictine", orderLabel: "Benedictine" }
+    ],
+    "01-21": [{ name: "St. Agnes, Virgin & Martyr", rank: "3rd Class", litColor: "Red", order: "roman", orderLabel: "1962 Roman / SSPX" }],
+    "01-25": [{ name: "Conversion of St. Paul", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
+    "01-28": [{ name: "Translation of St. Thomas Aquinas", rank: "2nd Class", litColor: "White", order: "dominican", orderLabel: "Dominican" }],
+    "02-02": [{ name: "Purification of B.V.M. (Candlemas)", rank: "2nd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
+    "02-10": [
+      { name: "St. Scholastica, Virgin", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" },
+      { name: "St. Scholastica, Virgin (Patronal)", rank: "2nd Class", litColor: "White", order: "benedictine", orderLabel: "Benedictine" }
+    ],
+    "02-11": [{ name: "Apparition of B.V.M. at Lourdes", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
+    "02-22": [{ name: "Chair of St. Peter at Antioch", rank: "2nd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
+    "03-07": [
+      { name: "St. Thomas Aquinas, Doctor", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" },
+      { name: "St. Thomas Aquinas (1st Class Order)", rank: "1st Class", litColor: "White", order: "dominican", orderLabel: "Dominican" }
+    ],
+    "03-19": [{ name: "St. Joseph, Spouse of B.V.M.", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
+    "03-21": [
+      { name: "St. Benedict, Abbot", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" },
+      { name: "St. Benedict, Abbot (Founder)", rank: "1st Class", litColor: "White", order: "benedictine", orderLabel: "Benedictine" }
+    ],
+    "03-25": [{ name: "Annunciation of B.V.M.", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
+    "04-05": [{ name: "St. Vincent Ferrer, Confessor", rank: "3rd Class", litColor: "White", order: "dominican", orderLabel: "Dominican" }],
+    "04-25": [{ name: "St. Mark, Evangelist", rank: "2nd Class", litColor: "Red", order: "roman", orderLabel: "1962 Roman / SSPX" }],
+    "04-30": [
+      { name: "St. Catherine of Siena, Virgin", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" },
+      { name: "St. Catherine of Siena (2nd Class)", rank: "2nd Class", litColor: "White", order: "dominican", orderLabel: "Dominican" }
+    ],
+    "05-01": [{ name: "St. Joseph the Workman", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
+    "05-16": [{ name: "St. Simon Stock, Confessor", rank: "Proper", litColor: "White", order: "carmelite", orderLabel: "Carmelite" }],
+    "05-31": [{ name: "Queenship of Mary", rank: "2nd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
+    "06-13": [
+      { name: "St. Anthony of Padua, Doctor", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" },
+      { name: "St. Anthony of Padua (2nd Class)", rank: "2nd Class", litColor: "White", order: "franciscan", orderLabel: "Franciscan" }
+    ],
+    "06-24": [{ name: "Nativity of St. John the Baptist", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
+    "06-29": [{ name: "Ss. Peter & Paul, Apostles", rank: "1st Class", litColor: "Red", order: "roman", orderLabel: "1962 Roman / SSPX" }],
+    "07-01": [{ name: "Most Precious Blood of Our Lord", rank: "1st Class", litColor: "Red", order: "roman", orderLabel: "1962 Roman / SSPX" }],
+    "07-15": [
+      { name: "St. Henry, Emperor", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" },
+      { name: "St. Bonaventure, Seraphic Doctor", rank: "2nd Class", litColor: "White", order: "franciscan", orderLabel: "Franciscan" }
+    ],
+    "07-16": [
+      { name: "Commem. Our Lady of Mt. Carmel", rank: "Commem.", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" },
+      { name: "Solemnity of Our Lady of Mt. Carmel", rank: "1st Class", litColor: "White", order: "carmelite", orderLabel: "Carmelite" }
+    ],
+    "07-20": [{ name: "St. Elias the Prophet (Father of Carmel)", rank: "1st Class", litColor: "White", order: "carmelite", orderLabel: "Carmelite" }],
+    "07-26": [{ name: "St. Anne, Mother of B.V.M.", rank: "2nd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
+    "08-02": [
+      { name: "St. Alphonsus Liguori, Doctor", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" },
+      { name: "Portiuncula / St. Mary of the Angels", rank: "2nd Class", litColor: "White", order: "franciscan", orderLabel: "Franciscan" }
+    ],
+    "08-04": [
+      { name: "St. Dominic, Confessor", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" },
+      { name: "Our Holy Father St. Dominic", rank: "1st Class", litColor: "White", order: "dominican", orderLabel: "Dominican" }
+    ],
+    "08-10": [{ name: "St. Lawrence, Deacon & Martyr", rank: "2nd Class", litColor: "Red", order: "roman", orderLabel: "1962 Roman / SSPX" }],
+    "08-11": [{ name: "St. Philomena, Virgin & Martyr", rank: "3rd Class", litColor: "Red", order: "roman", orderLabel: "1962 Roman / SSPX" }],
+    "08-12": [
+      { name: "St. Clare, Virgin", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" },
+      { name: "St. Clare of Assisi (2nd Class)", rank: "2nd Class", litColor: "White", order: "franciscan", orderLabel: "Franciscan" }
+    ],
+    "08-15": [{ name: "Assumption of B.V.M.", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
+    "08-20": [
+      { name: "St. Bernard, Abbot & Doctor", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" },
+      { name: "St. Bernard (Cistercian/Benedictine)", rank: "2nd Class", litColor: "White", order: "benedictine", orderLabel: "Benedictine" }
+    ],
+    "09-03": [{ name: "St. Pius X, Pope & Confessor", rank: "2nd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
+    "09-08": [{ name: "Nativity of B.V.M.", rank: "2nd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
+    "09-14": [{ name: "Exaltation of the Holy Cross", rank: "2nd Class", litColor: "Red", order: "roman", orderLabel: "1962 Roman / SSPX" }],
+    "09-17": [
+      { name: "Impression of Stigmata of St. Francis", rank: "Commem.", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" },
+      { name: "Stigmata of Our Father St. Francis", rank: "2nd Class", litColor: "White", order: "franciscan", orderLabel: "Franciscan" }
+    ],
+    "09-29": [{ name: "Dedication of St. Michael the Archangel", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
+    "10-03": [
+      { name: "St. Therese of the Child Jesus", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" },
+      { name: "St. Therese of Lisieux (2nd Class)", rank: "2nd Class", litColor: "White", order: "carmelite", orderLabel: "Carmelite" }
+    ],
+    "10-04": [
+      { name: "St. Francis of Assisi, Confessor", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" },
+      { name: "Our Seraphic Father St. Francis", rank: "1st Class", litColor: "White", order: "franciscan", orderLabel: "Franciscan" }
+    ],
+    "10-07": [
+      { name: "Our Lady of the Most Holy Rosary", rank: "2nd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" },
+      { name: "Solemnity of the Holy Rosary", rank: "1st Class", litColor: "White", order: "dominican", orderLabel: "Dominican" }
+    ],
+    "10-15": [
+      { name: "St. Teresa of Avila, Virgin", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" },
+      { name: "Our Holy Mother St. Teresa of Jesus", rank: "1st Class", litColor: "White", order: "carmelite", orderLabel: "Carmelite" }
+    ],
+    "11-01": [{ name: "All Saints", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
+    "11-02": [{ name: "All Souls' Day", rank: "1st Class", litColor: "Black", order: "roman", orderLabel: "1962 Roman / SSPX" }],
+    "11-12": [{ name: "All Saints of the Order of Preachers", rank: "2nd Class", litColor: "White", order: "dominican", orderLabel: "Dominican" }],
+    "11-13": [{ name: "All Saints of the Benedictine Order", rank: "2nd Class", litColor: "White", order: "benedictine", orderLabel: "Benedictine" }],
+    "11-14": [{ name: "All Saints of the Carmelite Order", rank: "2nd Class", litColor: "White", order: "carmelite", orderLabel: "Carmelite" }],
+    "11-24": [
+      { name: "St. John of the Cross, Doctor", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" },
+      { name: "Our Father St. John of the Cross", rank: "2nd Class", litColor: "White", order: "carmelite", orderLabel: "Carmelite" }
+    ],
+    "11-29": [{ name: "All Saints of the Seraphic Order", rank: "2nd Class", litColor: "White", order: "franciscan", orderLabel: "Franciscan" }],
+    "12-06": [{ name: "St. Nicholas, Bishop & Confessor", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
+    "12-07": [{ name: "St. Ambrose, Bishop & Doctor", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
+    "12-08": [
+      { name: "Immaculate Conception of B.V.M.", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" },
+      { name: "Patronal Feast of the Franciscan Order", rank: "1st Class", litColor: "White", order: "franciscan", orderLabel: "Franciscan" }
+    ],
+    "12-13": [{ name: "St. Lucy, Virgin & Martyr", rank: "3rd Class", litColor: "Red", order: "roman", orderLabel: "1962 Roman / SSPX" }],
+    "12-21": [{ name: "St. Thomas, Apostle", rank: "2nd Class", litColor: "Red", order: "roman", orderLabel: "1962 Roman / SSPX" }],
+    "12-25": [{ name: "Nativity of Our Lord (Christmas)", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
+    "12-26": [{ name: "St. Stephen, First Martyr", rank: "2nd Class", litColor: "Red", order: "roman", orderLabel: "1962 Roman / SSPX" }],
+    "12-27": [{ name: "St. John, Apostle & Evangelist", rank: "2nd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
+    "12-28": [{ name: "Holy Innocents, Martyrs", rank: "2nd Class", litColor: "Red", order: "roman", orderLabel: "1962 Roman / SSPX" }]
+  };
+
+  const LIT_COLORS = { White: "#f7f5ee", Red: "#b81d24", Green: "#236b38", Violet: "#6b3fa0", Black: "#222222" };
+
+  function getDayEntries(dateObj) {
+    const easter = easterDate(dateObj.getFullYear());
+    const septuagesima = shiftDays(easter, -63);
+    const ashWed = shiftDays(easter, -46);
+    const palmSun = shiftDays(easter, -7);
+    const goodFri = shiftDays(easter, -2);
+    const ascension = shiftDays(easter, 39);
+    const pentecost = shiftDays(easter, 49);
+    const trinity = shiftDays(easter, 56);
+    const corpus = shiftDays(easter, 60);
+    const sacredHeart = shiftDays(easter, 68);
+
+    const entries = [];
+    if (isSameYMD(dateObj, septuagesima)) entries.push({ name: "Septuagesima Sunday", rank: "1st Class", litColor: "Violet", order: "roman", orderLabel: "1962 Roman / SSPX" });
+    if (isSameYMD(dateObj, ashWed)) entries.push({ name: "Ash Wednesday", rank: "1st Class", litColor: "Violet", order: "roman", orderLabel: "1962 Roman / SSPX" });
+    if (isSameYMD(dateObj, palmSun)) entries.push({ name: "Palm Sunday", rank: "1st Class", litColor: "Violet", order: "roman", orderLabel: "1962 Roman / SSPX" });
+    if (isSameYMD(dateObj, goodFri)) entries.push({ name: "Good Friday", rank: "1st Class", litColor: "Black", order: "roman", orderLabel: "1962 Roman / SSPX" });
+    if (isSameYMD(dateObj, easter)) entries.push({ name: "Easter Sunday", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" });
+    if (isSameYMD(dateObj, ascension)) entries.push({ name: "Ascension Thursday", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" });
+    if (isSameYMD(dateObj, pentecost)) entries.push({ name: "Pentecost Sunday", rank: "1st Class", litColor: "Red", order: "roman", orderLabel: "1962 Roman / SSPX" });
+    if (isSameYMD(dateObj, trinity)) entries.push({ name: "Most Holy Trinity", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" });
+    if (isSameYMD(dateObj, corpus)) entries.push({ name: "Corpus Christi", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" });
+    if (isSameYMD(dateObj, sacredHeart)) entries.push({ name: "Most Sacred Heart of Jesus", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" });
+
+    const mmdd = `${String(dateObj.getMonth() + 1).padStart(2, "0")}-${String(dateObj.getDate()).padStart(2, "0")}`;
+    if (MULTI_ORDER_FEASTS[mmdd]) {
+      entries.push(...MULTI_ORDER_FEASTS[mmdd]);
+    }
+
+    const isLent = dateObj > ashWed && dateObj < easter;
+    const isAdvent = dateObj.getMonth() === 11 && dateObj.getDate() < 25;
+    const isPaschal = dateObj > easter && dateObj < pentecost;
+    const seasonColor = entries.length ? entries[0].litColor : ((isLent || isAdvent || (dateObj >= septuagesima && dateObj < ashWed)) ? "Violet" : isPaschal ? "White" : "Green");
+    const rule = isSameYMD(dateObj, ashWed) || isSameYMD(dateObj, goodFri)
+      ? "1962 Fast & Abstinence"
+      : dateObj.getDay() === 5
+      ? "Traditional Friday Abstinence"
+      : dateObj.getDay() === 0
+      ? "Sunday Mass Obligation"
+      : "Standard Liturgical Observance";
+
+    return { entries, seasonColor, rule };
+  }
+
+  let completedIds = [];
+  let calViewDate = new Date();
+  let selectedCalDate = new Date();
+
+  function setThemeMode(mode) {
+    const isDark = mode === "dark";
+    document.body.classList.toggle("dark-theme", isDark);
+    document.getElementById("themeLightBtn").classList.toggle("active", !isDark);
+    document.getElementById("themeDarkBtn").classList.toggle("active", isDark);
+    try { localStorage.setItem("schola_theme_mode", mode); } catch (e) {}
+  }
+
+  function loadSavedTheme() {
+    try {
+      const saved = localStorage.getItem("schola_theme_mode");
+      if (saved === "dark" || saved === "light") setThemeMode(saved);
+    } catch (e) {}
+  }
+
+  function openDb() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open("ScholaFideiStore", 6);
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains("progress")) {
+          req.result.createObjectStore("progress");
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function saveCompleted() {
+    try {
+      const db = await openDb();
+      const tx = db.transaction("progress", "readwrite");
+      tx.objectStore("progress").put(completedIds, "completedIds");
+    } catch (e) {}
+  }
+
+  async function loadCompleted() {
+    try {
+      const db = await openDb();
+      const tx = db.transaction("progress", "readonly");
+      const req = tx.objectStore("progress").get("completedIds");
+      req.onsuccess = () => {
+        if (Array.isArray(req.result)) {
+          completedIds = req.result;
+          renderAcademy();
+          updateRankBar();
+        }
+      };
+    } catch (e) {}
+  }
+
+  function getRankName(pct) {
+    if (pct >= 90) return "Confirmed Catechist";
+    if (pct >= 50) return "Disciple";
+    if (pct >= 15) return "Postulant";
+    return "Catechumen";
+  }
+
+  function updateRankBar() {
+    const pct = Math.round((completedIds.length / ACADEMY_ITEMS.length) * 100);
+    document.getElementById("progressPercentLabel").textContent = `${pct}%`;
+    document.getElementById("progressBarFill").style.width = `${pct}%`;
+    document.getElementById("studentRankLabel").textContent = `Rank: ${getRankName(pct)}`;
+  }
+
+  function renderDashboard() {
+    const total = ACADEMY_ITEMS.length;
+    const doneCount = completedIds.length;
+    const leftCount = total - doneCount;
+    const pct = Math.round((doneCount / total) * 100);
+
+    const categories = [
+      "Baltimore Catechism No. 1",
+      "Baltimore Catechism No. 2",
+      "Baltimore Catechism No. 3",
+      "Baltimore Catechism No. 4",
+      "Roman Catechism",
+      "Douay-Rheims Bible"
+    ];
+
+    const rowsHtml = categories.map(cat => {
+      const catItems = ACADEMY_ITEMS.filter(i => i.category === cat);
+      const catDone = catItems.filter(i => completedIds.includes(i.id)).length;
+      const catLeft = catItems.length - catDone;
+      return `
+        <tr>
+          <td><strong>${cat}</strong></td>
+          <td>${catDone} / ${catItems.length}</td>
+          <td>${catLeft} remaining</td>
+        </tr>
+      `;
+    }).join("");
+
+    const remainingItems = ACADEMY_ITEMS.filter(i => !completedIds.includes(i.id)).slice(0, 8);
+    const remHtml = remainingItems.length
+      ? remainingItems.map(item => `
+          <div class="rem-item">
+            <span><strong>${item.title}</strong> <small style="color:var(--muted);">(${item.category})</small></span>
+            <button type="button" class="btn" style="padding:0.35rem 0.7rem; font-size:0.78rem;" onclick="launchFromDashboard('${item.id}')">Open Lesson</button>
+          </div>
+        `).join("")
+      : `<p style="color:var(--ok); font-weight:700;">Every single lesson and test in Domus Fidei is completed!</p>`;
+
+    document.getElementById("dashboardSummaryCard").innerHTML = `
+      <span class="badge">Rank: ${getRankName(pct)} • ${pct}% Complete</span>
+      <h3>Current Progression &amp; What's Left</h3>
+      <p style="font-size:0.92rem; color:var(--muted); margin-top:0.25rem; font-family:system-ui,sans-serif;">
+        Completed: <strong>${doneCount}</strong> of <strong>${total}</strong> &bull; Remaining: <strong>${leftCount}</strong>
+      </p>
+      <table class="dash-table">
+        <thead>
+          <tr><th>Section</th><th>Completed</th><th>Remaining</th></tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+      <h4 style="margin-top:1.25rem;">Up Next in Progression</h4>
+      <div class="rem-list">${remHtml}</div>
+    `;
+  }
+
+  function launchFromDashboard(itemId) {
+    const academyBtn = document.querySelector('.nav-item[data-tab="academy"]');
+    openTab("academy", "Catechism Academy", academyBtn);
+    startTrackItem(itemId);
+  }
+
+  function setLangMode(mode) {
+    ["lBtnBoth", "lBtnEn", "lBtnLa"].forEach(id => document.getElementById(id).classList.remove("active"));
+    document.getElementById(mode === "both" ? "lBtnBoth" : mode === "en" ? "lBtnEn" : "lBtnLa").classList.add("active");
+    document.querySelectorAll(".bilingual-row").forEach(el => {
+      el.classList.remove("en-only", "la-only");
+      if (mode === "en") el.classList.add("en-only");
+      if (mode === "la") el.classList.add("la-only");
+    });
+  }
+
+  function currentLangMode() {
+    if (document.getElementById("lBtnEn").classList.contains("active")) return "en";
+    if (document.getElementById("lBtnLa").classList.contains("active")) return "la";
+    return "both";
+  }
+
+  function openTab(tabName, headingText, btnEl) {
+    document.querySelectorAll("main > section").forEach(sec => sec.classList.add("hidden"));
+    document.getElementById("tab-" + tabName).classList.remove("hidden");
+    document.getElementById("screenTitle").innerHTML = headingText;
+    document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+    if (btnEl) btnEl.classList.add("active");
+    if (tabName === "calendar") drawCalendar();
+    if (tabName === "dashboard") renderDashboard();
+  }
+
+  function getNextIncompleteItem() {
+    return ACADEMY_ITEMS.find(item => !completedIds.includes(item.id)) || null;
+  }
+
+  function renderAcademy() {
+    const bookFilter = document.getElementById("catBookFilter").value;
+    const kw = document.getElementById("catLessonSearch").value.toLowerCase().trim();
+    const nextItem = getNextIncompleteItem();
+
+    const html = ACADEMY_ITEMS.map((item) => {
+      if (bookFilter !== "all" && item.category !== bookFilter) return "";
+      if (kw && !`${item.title} ${item.summaryEn}`.toLowerCase().includes(kw)) return "";
+
+      const done = completedIds.includes(item.id);
+      const isCurrentTarget = nextItem && nextItem.id === item.id;
+      const badgeClass = done ? "badge done" : isCurrentTarget ? "badge" : "badge in-seq";
+      const badgeText = done ? "Completed" : isCurrentTarget ? "Next in Sequence" : "Available";
+      return `
+        <div class="lesson-tile">
+          <div>
+            <span class="${badgeClass}">${badgeText} • ${item.category}</span>
+            <h4 style="margin-top:0.25rem;">${item.title}</h4>
+          </div>
+          <button type="button" class="btn" onclick="startTrackItem('${item.id}')">
+            ${done ? "Review & Re-Quiz" : "Read & Take Quiz"}
+          </button>
+        </div>
+      `;
+    }).join("");
+
+    document.getElementById("catechismLessonGrid").innerHTML = html || `<p style="color:var(--muted);">No items match your current filter.</p>`;
+    updateRankBar();
+  }
+
+  function startTrackItem(itemId) {
+    const idx = ACADEMY_ITEMS.findIndex(l => l.id === itemId);
+    if (idx === -1) return;
+    const item = ACADEMY_ITEMS[idx];
+    const card = document.getElementById("activeLessonCard");
+    card.classList.remove("hidden");
+
+    const quizHtml = item.quiz.map((qItem, qIdx) => `
+      <div class="quiz-q">
+        <p><strong>Q${qIdx + 1}. ${qItem.q}</strong></p>
+        ${qItem.options.map((opt, oIdx) => `
+          <label class="quiz-opt">
+            <input type="radio" name="q_${itemId}_${qIdx}" value="${oIdx}" /> ${opt}
+          </label>
+        `).join("")}
+      </div>
+    `).join("");
+
+    card.innerHTML = `
+      <span class="badge">${item.category}</span>
+      <h3>${item.title}</h3>
+      <div class="bilingual-row">
+        <div class="en-text"><span class="col-tag">English Reading</span><p>${item.summaryEn}</p></div>
+        <div class="la-text"><span class="col-tag">Latine</span><p>${item.summaryLa}</p></div>
+      </div>
+      <div style="margin-top:1.25rem;">
+        <h4>Mastery Quiz (80% Required to Complete)</h4>
+        ${quizHtml}
+        <button type="button" class="btn" style="margin-top:0.75rem;" onclick="gradeTrackItem('${itemId}')">Submit Quiz</button>
+        <div id="quizFeedbackBox" style="margin-top:0.85rem; font-family:system-ui,sans-serif; font-size:0.9rem;"></div>
+      </div>
+    `;
+    setLangMode(currentLangMode());
+    card.scrollIntoView({ behavior: "smooth" });
+  }
+
+  async function gradeTrackItem(itemId) {
+    const idx = ACADEMY_ITEMS.findIndex(l => l.id === itemId);
+    if (idx === -1) return;
+    const item = ACADEMY_ITEMS[idx];
+    let correct = 0;
+    const notes = [];
+
+    item.quiz.forEach((qItem, qIdx) => {
+      const chosen = document.querySelector(`input[name="q_${itemId}_${qIdx}"]:checked`);
+      const val = chosen ? Number(chosen.value) : -1;
+      if (val === qItem.answer) {
+        correct++;
+      } else {
+        notes.push(`<li><strong>Q${qIdx + 1}:</strong> ${qItem.why}</li>`);
+      }
+    });
+
+    const scorePct = Math.round((correct / item.quiz.length) * 100);
+    const passed = scorePct >= 80;
+    const box = document.getElementById("quizFeedbackBox");
+
+    if (passed) {
+      if (!completedIds.includes(itemId)) {
+        completedIds.push(itemId);
+        await saveCompleted();
+      }
+      renderAcademy();
+      const nextUnfinished = getNextIncompleteItem() || ACADEMY_ITEMS[idx + 1] || null;
+      box.innerHTML = `
+        <p style="color:var(--ok); font-weight:700;">Passed with ${scorePct}% (${correct}/${item.quiz.length})!</p>
+        <p style="margin-top:0.35rem;">${nextUnfinished ? `Next in sequence: <strong>${nextUnfinished.title}</strong> — <button type="button" class="btn" style="padding:0.3rem 0.65rem; font-size:0.78rem;" onclick="startTrackItem('${nextUnfinished.id}')">Start Next Now &rarr;</button>` : "You have completed the entire progression!"}</p>
+      `;
+    } else {
+      box.innerHTML = `
+        <p style="color:var(--crimson); font-weight:700;">Score: ${scorePct}% (${correct}/${item.quiz.length}) — 80% needed to mark complete.</p>
+        <ul style="margin:0.5rem 0 0 1.2rem;">${notes.join("")}</ul>
+      `;
+    }
+  }
+
+  function moveCalMonth(delta) {
+    calViewDate = new Date(calViewDate.getFullYear(), calViewDate.getMonth() + delta, 1);
+    drawCalendar();
+  }
+
+  function drawCalendar() {
+    const y = calViewDate.getFullYear();
+    const m = calViewDate.getMonth();
+    document.getElementById("calHeading").textContent = calViewDate.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+
+    const firstDow = new Date(y, m, 1).getDay();
+    const daysInMonth = new Date(y, m + 1, 0).getDate();
+    const container = document.getElementById("calDaysContainer");
+    let html = "";
+
+    for (let i = 0; i < firstDow; i++) html += `<div class="day-box empty"></div>`;
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const dObj = new Date(y, m, day);
+      const info = getDayEntries(dObj);
+      const isSel = isSameYMD(dObj, selectedCalDate);
+      const dotBg = LIT_COLORS[info.seasonColor] || "#236b38";
+      const pillsHtml = info.entries.map(e => `<span class="feast-pill ord-${e.order}">${e.name}</span>`).join("");
+
+      html += `
+        <button type="button" class="day-box ${isSel ? "active" : ""}" onclick="selectCalendarDay(${y}, ${m}, ${day})">
+          <div class="day-head">
+            <span class="day-num">${day}</span>
+            <span class="color-dot" style="background:${dotBg};" title="Vestment Color: ${info.seasonColor}"></span>
+          </div>
+          ${pillsHtml}
+        </button>
+      `;
+    }
+    container.innerHTML = html;
+    renderSelectedCalDetail();
+  }
+
+  function selectCalendarDay(y, m, d) {
+    selectedCalDate = new Date(y, m, d);
+    drawCalendar();
+  }
+
+  function renderSelectedCalDetail() {
+    const info = getDayEntries(selectedCalDate);
+    const dateLabel = selectedCalDate.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+    const feastsHtml = info.entries.length
+      ? info.entries.map(e => `
+          <div class="detail-feast-card ord-${e.order}">
+            <div style="font-size:0.72rem; text-transform:uppercase; opacity:0.9;">${e.orderLabel} • ${e.rank} • Vestments: ${e.litColor}</div>
+            <div style="font-size:1rem; font-weight:700; margin-top:0.15rem;">${e.name}</div>
+          </div>
+        `).join("")
+      : `<p style="margin-top:0.5rem; color:var(--muted); font-family:system-ui,sans-serif; font-size:0.9rem;">No specific feast listed on this date (${selectedCalDate.getDay() === 0 ? "Sunday" : "Weekday"} in season).</p>`;
+
+    document.getElementById("calDayDetail").innerHTML = `
+      <span class="badge">Vestments: ${info.seasonColor} • ${info.rule}</span>
+      <h3>${dateLabel}</h3>
+      ${feastsHtml}
+    `;
+  }
+
+  function renderOrdersDirectory() {
+    document.getElementById("ordersCardsGrid").innerHTML = ORDERS_DATA.map(o => `
+      <div class="lesson-tile">
+        <div>
+          <span class="badge">Traditional Order</span>
+          <h4 style="margin-top:0.25rem;">${o.name}</h4>
+          <p style="font-size:0.88rem; margin-top:0.4rem;"><strong>Charism:</strong> ${o.charism}</p>
+          <p style="font-size:0.86rem; margin-top:0.3rem; color:var(--muted);"><strong>Formation:</strong> ${o.formation}</p>
+        </div>
+        <p style="font-size:0.82rem; font-family:system-ui,sans-serif; border-top:1px solid var(--border); padding-top:0.5rem;">${o.contact}</p>
+      </div>
+    `).join("");
+  }
+
+  async function resetCourseProgress() {
+    completedIds = [];
+    await saveCompleted();
+    renderAcademy();
+    document.getElementById("settingsNotice").textContent = "Progress reset to 0%.";
+  }
+
+  loadSavedTheme();
+  renderAcademy();
+  drawCalendar();
+  renderOrdersDirectory();
+  loadCompleted();
+</script>
+</body>
+</html>
