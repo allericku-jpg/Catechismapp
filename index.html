@@ -1770,7 +1770,7 @@
 
     const html = ACADEMY_ITEMS.map((item) => {
       if (bookFilter !== "all" && item.category !== bookFilter) return "";
-      if (kw && !`${item.title} ${item.summaryEn}`.toLowerCase().includes(kw)) return "";
+      if (kw && !`${item.title} ${item.summaryEn} ${item.summaryLa}`.toLowerCase().includes(kw)) return "";
 
       const done = completedIds.includes(item.id);
       const isCurrentTarget = nextItem && nextItem.id === item.id;
@@ -1997,12 +1997,12 @@
       if (versesObj) {
         const verseNums = Object.keys(versesObj);
         const formattedVerses = verseNums.map(v => `<strong>${v}.</strong> ${versesObj[v]}`).join("<br />");
-        const latinVulgateHeader = `<div style="padding:0.75rem; margin-bottom:0.75rem; border-left:3px solid var(--gold); background:var(--surface-warm); font-style:italic;"><strong>Vulgata Clementina — Liber ${b.name}, Caput ${chapterNum} (${verseNums.length} Versus)</strong><br />${item.summaryLa}</div>`;
+        const latinVulgateBlock = `<div class="la-text" style="padding:0.85rem; margin-bottom:0.75rem; background:var(--surface-warm); border-radius:6px;"><span class="col-tag">Vulgata Clementina • Liber ${b.name}, Caput ${chapterNum} (${verseNums.length} Versus)</span><p>${item.summaryLa}</p></div>`;
 
         if (langMode === "la") {
-          passageHtml = `<div class="scripture-box">${latinVulgateHeader}<div>${formattedVerses}</div></div>`;
+          passageHtml = `<div class="scripture-box">${latinVulgateBlock}</div>`;
         } else if (langMode === "both") {
-          passageHtml = `<div class="scripture-box">${latinVulgateHeader}<span class="col-tag">Douay-Rheims Text • ${b.name} Chapter ${chapterNum}</span><div>${formattedVerses}</div></div>`;
+          passageHtml = `<div class="scripture-box">${latinVulgateBlock}<span class="col-tag">Douay-Rheims Text • ${b.name} Chapter ${chapterNum} (${verseNums.length} Verses)</span><div>${formattedVerses}</div></div>`;
         } else {
           passageHtml = `<div class="scripture-box"><span class="col-tag">Douay-Rheims Text • ${b.name} Chapter ${chapterNum} (${verseNums.length} Verses)</span><div>${formattedVerses}</div></div>`;
         }
