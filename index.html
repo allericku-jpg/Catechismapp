@@ -253,6 +253,7 @@
     .rem-item { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.65rem 0.85rem; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; font-size: 0.86rem; }
 
     .cal-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.85rem; }
+    .cal-controls { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
     .legend-bar {
       display: flex;
       flex-wrap: wrap;
@@ -263,6 +264,32 @@
     }
     .leg-item { display: inline-flex; align-items: center; gap: 0.32rem; }
     .leg-swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+
+    .day-view-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.1rem;
+      font-family: system-ui, sans-serif;
+    }
+    .saint-btn-list { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.75rem; }
+    .saint-select-btn {
+      width: 100%;
+      border: none;
+      border-radius: 6px;
+      padding: 0.65rem 0.85rem;
+      color: #fff;
+      font-family: system-ui, sans-serif;
+      font-weight: 700;
+      font-size: 0.88rem;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .saint-select-btn:hover { opacity: 0.92; }
 
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; font-family: system-ui, sans-serif; }
     .dow { text-align: center; font-size: 0.74rem; font-weight: 700; color: var(--muted); padding: 0.35rem 0; }
@@ -304,11 +331,13 @@
     .ord-carmelite { background: var(--ord-carm); }
     .ord-benedictine { background: var(--ord-ben); }
 
-    .detail-feast-card {
-      padding: 0.75rem 0.9rem;
-      border-radius: 6px;
-      margin-top: 0.6rem;
-      color: #fff;
+    .saint-bio-box {
+      margin-top: 0.85rem;
+      padding: 0.95rem 1.05rem;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--gold);
       font-family: system-ui, sans-serif;
     }
 
@@ -434,10 +463,15 @@
     <section id="tab-calendar" class="hidden">
       <div class="card">
         <div class="cal-top">
-          <div style="display:flex; align-items:center; gap:0.5rem;">
-            <button type="button" class="btn ghost" onclick="moveCalMonth(-1)">&larr; Prev</button>
-            <h3 id="calHeading" style="margin:0; min-width:165px; text-align:center;">December 2026</h3>
-            <button type="button" class="btn ghost" onclick="moveCalMonth(1)">Next &rarr;</button>
+          <div class="cal-controls">
+            <button type="button" class="btn ghost" onclick="moveCalPeriod(-1)">&larr; Prev</button>
+            <h3 id="calHeading" style="margin:0; min-width:190px; text-align:center;">December 11, 2026</h3>
+            <button type="button" class="btn ghost" onclick="moveCalPeriod(1)">Next &rarr;</button>
+            <select id="calViewModeSelect" style="width:auto; min-width:145px;" onchange="changeCalViewMode(this.value)">
+              <option value="day" selected>Day View</option>
+              <option value="week">Week View</option>
+              <option value="month">Month View</option>
+            </select>
           </div>
           <div class="legend-bar">
             <span class="leg-item"><span class="leg-swatch ord-roman"></span>1962 Roman / SSPX</span>
@@ -448,11 +482,7 @@
           </div>
         </div>
 
-        <div class="cal-grid">
-          <div class="dow">Sun</div><div class="dow">Mon</div><div class="dow">Tue</div>
-          <div class="dow">Wed</div><div class="dow">Thu</div><div class="dow">Fri</div><div class="dow">Sat</div>
-        </div>
-        <div class="cal-grid" id="calDaysContainer"></div>
+        <div id="calViewContainer"></div>
       </div>
       <div class="card" id="calDayDetail"></div>
     </section>
@@ -687,7 +717,7 @@
     { num: 60, key: "2 Thessalonians", testament: "New Testament", name: "2 Thessalonians", chapters: 3, note: "Holding fast to apostolic traditions taught by word or epistle." },
     { num: 61, key: "1 Timothy", testament: "New Testament", name: "1 Timothy", chapters: 6, note: "Pastoral care, order in the Church, and the Church as pillar of truth." },
     { num: 62, key: "2 Timothy", testament: "New Testament", name: "2 Timothy", chapters: 4, note: "Guarding the deposit of faith and enduring hardship for the Gospel." },
-    { num: 63, key: "Titus", testament: "New Testament", name: "Titus", chapters: 3, note: "Sound doctrine, good works, and regeneration through Baptism." },
+    { num: 63, key: "Titus", testament: "Old Testament" === "New Testament" ? "Old Testament" : "New Testament", name: "Titus", chapters: 3, note: "Sound doctrine, good works, and regeneration through Baptism." },
     { num: 64, key: "Philemon", testament: "New Testament", name: "Philemon", chapters: 1, note: "Christian charity and brotherhood in Christ." },
     { num: 65, key: "Hebrews", testament: "New Testament", name: "Hebrews", chapters: 13, note: "Christ's eternal High Priesthood after the order of Melchisedech." },
     { num: 66, key: "James", testament: "New Testament", name: "St. James", chapters: 5, note: "Living faith shown by good works, prayer, and anointing of the sick." },
@@ -725,7 +755,7 @@
     { name: "Benedictines (O.S.B.)", charism: "Ora et labora (prayer and work) under the Rule of St. Benedict and solemn liturgical choir office.", formation: "Postulancy → Novitiate → Temporary & Solemn Monastic Profession (plus Oblates).", contact: "Our Lady of Guadalupe Monastery: 142 Joseph Blane Rd, Silver City, NM 88061." }
   ];
 
-  // Traditional Roman Saint for every calendar day of the year (365 days)
+  // Traditional Roman Saint / Commemoration for every day of the year (365 days)
   const DAILY_ROMAN_SAINTS = {
     "01-01": "Circumcision of Our Lord / Octave of Christmas", "01-02": "Octave Day of St. Stephen", "01-03": "Octave Day of St. John", "01-04": "Octave Day of Holy Innocents",
     "01-05": "St. Telesphorus, Pope & Martyr", "01-06": "Epiphany of Our Lord", "01-07": "Within the Octave of Epiphany", "01-08": "Within the Octave of Epiphany",
@@ -839,67 +869,124 @@
   const isSameYMD = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
   const MULTI_ORDER_FEASTS = {
-    "01-01": [{ name: "Octave of Christmas", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
-    "01-06": [{ name: "Epiphany of Our Lord", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
-    "01-15": [{ name: "St. Paul, First Hermit", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
-    "01-17": [{ name: "St. Anthony, Abbot", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }, { name: "St. Anthony, Abbot (Monastic Feast)", rank: "2nd Class", litColor: "White", order: "benedictine", orderLabel: "Benedictine" }],
-    "01-21": [{ name: "St. Agnes, Virgin & Martyr", rank: "3rd Class", litColor: "Red", order: "roman", orderLabel: "1962 Roman / SSPX" }],
-    "01-25": [{ name: "Conversion of St. Paul", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
-    "01-28": [{ name: "Translation of St. Thomas Aquinas", rank: "2nd Class", litColor: "White", order: "dominican", orderLabel: "Dominican" }],
-    "02-02": [{ name: "Purification of B.V.M. (Candlemas)", rank: "2nd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
-    "02-10": [{ name: "St. Scholastica, Virgin", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }, { name: "St. Scholastica, Virgin (Patronal)", rank: "2nd Class", litColor: "White", order: "benedictine", orderLabel: "Benedictine" }],
-    "02-11": [{ name: "Apparition of B.V.M. at Lourdes", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
-    "02-22": [{ name: "Chair of St. Peter at Antioch", rank: "2nd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
-    "03-07": [{ name: "St. Thomas Aquinas, Doctor", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }, { name: "St. Thomas Aquinas (1st Class Order)", rank: "1st Class", litColor: "White", order: "dominican", orderLabel: "Dominican" }],
-    "03-19": [{ name: "St. Joseph, Spouse of B.V.M.", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
-    "03-21": [{ name: "St. Benedict, Abbot", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }, { name: "St. Benedict, Abbot (Founder)", rank: "1st Class", litColor: "White", order: "benedictine", orderLabel: "Benedictine" }],
-    "03-25": [{ name: "Annunciation of B.V.M.", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
-    "04-05": [{ name: "St. Vincent Ferrer, Confessor", rank: "3rd Class", litColor: "White", order: "dominican", orderLabel: "Dominican" }],
-    "04-25": [{ name: "St. Mark, Evangelist", rank: "2nd Class", litColor: "Red", order: "roman", orderLabel: "1962 Roman / SSPX" }],
-    "04-30": [{ name: "St. Catherine of Siena, Virgin", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }, { name: "St. Catherine of Siena (2nd Class)", rank: "2nd Class", litColor: "White", order: "dominican", orderLabel: "Dominican" }],
-    "05-01": [{ name: "St. Joseph the Workman", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
-    "05-16": [{ name: "St. Simon Stock, Confessor", rank: "Proper", litColor: "White", order: "carmelite", orderLabel: "Carmelite" }],
-    "05-31": [{ name: "Queenship of Mary", rank: "2nd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
-    "06-13": [{ name: "St. Anthony of Padua, Doctor", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }, { name: "St. Anthony of Padua (2nd Class)", rank: "2nd Class", litColor: "White", order: "franciscan", orderLabel: "Franciscan" }],
-    "06-24": [{ name: "Nativity of St. John the Baptist", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
-    "06-29": [{ name: "Ss. Peter & Paul, Apostles", rank: "1st Class", litColor: "Red", order: "roman", orderLabel: "1962 Roman / SSPX" }],
-    "07-01": [{ name: "Most Precious Blood of Our Lord", rank: "1st Class", litColor: "Red", order: "roman", orderLabel: "1962 Roman / SSPX" }],
-    "07-15": [{ name: "St. Henry, Emperor", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }, { name: "St. Bonaventure, Seraphic Doctor", rank: "2nd Class", litColor: "White", order: "franciscan", orderLabel: "Franciscan" }],
-    "07-16": [{ name: "Commem. Our Lady of Mt. Carmel", rank: "Commem.", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }, { name: "Solemnity of Our Lady of Mt. Carmel", rank: "1st Class", litColor: "White", order: "carmelite", orderLabel: "Carmelite" }],
-    "07-20": [{ name: "St. Elias the Prophet (Father of Carmel)", rank: "1st Class", litColor: "White", order: "carmelite", orderLabel: "Carmelite" }],
-    "07-26": [{ name: "St. Anne, Mother of B.V.M.", rank: "2nd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
-    "08-02": [{ name: "St. Alphonsus Liguori, Doctor", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }, { name: "Portiuncula / St. Mary of the Angels", rank: "2nd Class", litColor: "White", order: "franciscan", orderLabel: "Franciscan" }],
-    "08-04": [{ name: "St. Dominic, Confessor", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }, { name: "Our Holy Father St. Dominic", rank: "1st Class", litColor: "White", order: "dominican", orderLabel: "Dominican" }],
-    "08-10": [{ name: "St. Lawrence, Deacon & Martyr", rank: "2nd Class", litColor: "Red", order: "roman", orderLabel: "1962 Roman / SSPX" }],
-    "08-11": [{ name: "St. Philomena, Virgin & Martyr", rank: "3rd Class", litColor: "Red", order: "roman", orderLabel: "1962 Roman / SSPX" }],
-    "08-12": [{ name: "St. Clare, Virgin", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }, { name: "St. Clare of Assisi (2nd Class)", rank: "2nd Class", litColor: "White", order: "franciscan", orderLabel: "Franciscan" }],
-    "08-15": [{ name: "Assumption of B.V.M.", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
-    "08-20": [{ name: "St. Bernard, Abbot & Doctor", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }, { name: "St. Bernard (Cistercian/Benedictine)", rank: "2nd Class", litColor: "White", order: "benedictine", orderLabel: "Benedictine" }],
-    "09-03": [{ name: "St. Pius X, Pope & Confessor", rank: "2nd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
-    "09-08": [{ name: "Nativity of B.V.M.", rank: "2nd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
-    "09-14": [{ name: "Exaltation of the Holy Cross", rank: "2nd Class", litColor: "Red", order: "roman", orderLabel: "1962 Roman / SSPX" }],
-    "09-17": [{ name: "Impression of Stigmata of St. Francis", rank: "Commem.", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }, { name: "Stigmata of Our Father St. Francis", rank: "2nd Class", litColor: "White", order: "franciscan", orderLabel: "Franciscan" }],
-    "09-29": [{ name: "Dedication of St. Michael the Archangel", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
-    "10-03": [{ name: "St. Therese of the Child Jesus", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }, { name: "St. Therese of Lisieux (2nd Class)", rank: "2nd Class", litColor: "White", order: "carmelite", orderLabel: "Carmelite" }],
-    "10-04": [{ name: "St. Francis of Assisi, Confessor", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }, { name: "Our Seraphic Father St. Francis", rank: "1st Class", litColor: "White", order: "franciscan", orderLabel: "Franciscan" }],
-    "10-07": [{ name: "Our Lady of the Most Holy Rosary", rank: "2nd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }, { name: "Solemnity of the Holy Rosary", rank: "1st Class", litColor: "White", order: "dominican", orderLabel: "Dominican" }],
-    "10-15": [{ name: "St. Teresa of Avila, Virgin", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }, { name: "Our Holy Mother St. Teresa of Jesus", rank: "1st Class", litColor: "White", order: "carmelite", orderLabel: "Carmelite" }],
-    "11-01": [{ name: "All Saints", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
-    "11-02": [{ name: "All Souls' Day", rank: "1st Class", litColor: "Black", order: "roman", orderLabel: "1962 Roman / SSPX" }],
-    "11-12": [{ name: "All Saints of the Order of Preachers", rank: "2nd Class", litColor: "White", order: "dominican", orderLabel: "Dominican" }],
-    "11-13": [{ name: "All Saints of the Benedictine Order", rank: "2nd Class", litColor: "White", order: "benedictine", orderLabel: "Benedictine" }],
-    "11-14": [{ name: "All Saints of the Carmelite Order", rank: "2nd Class", litColor: "White", order: "carmelite", orderLabel: "Carmelite" }],
-    "11-24": [{ name: "St. John of the Cross, Doctor", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }, { name: "Our Father St. John of the Cross", rank: "2nd Class", litColor: "White", order: "carmelite", orderLabel: "Carmelite" }],
-    "11-29": [{ name: "All Saints of the Seraphic Order", rank: "2nd Class", litColor: "White", order: "franciscan", orderLabel: "Franciscan" }],
-    "12-06": [{ name: "St. Nicholas, Bishop & Confessor", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
-    "12-07": [{ name: "St. Ambrose, Bishop & Doctor", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
-    "12-08": [{ name: "Immaculate Conception of B.V.M.", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }, { name: "Patronal Feast of the Franciscan Order", rank: "1st Class", litColor: "White", order: "franciscan", orderLabel: "Franciscan" }],
-    "12-13": [{ name: "St. Lucy, Virgin & Martyr", rank: "3rd Class", litColor: "Red", order: "roman", orderLabel: "1962 Roman / SSPX" }],
-    "12-21": [{ name: "St. Thomas, Apostle", rank: "2nd Class", litColor: "Red", order: "roman", orderLabel: "1962 Roman / SSPX" }],
-    "12-25": [{ name: "Nativity of Our Lord (Christmas)", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
-    "12-26": [{ name: "St. Stephen, First Martyr", rank: "2nd Class", litColor: "Red", order: "roman", orderLabel: "1962 Roman / SSPX" }],
-    "12-27": [{ name: "St. John, Apostle & Evangelist", rank: "2nd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" }],
-    "12-28": [{ name: "Holy Innocents, Martyrs", rank: "2nd Class", litColor: "Red", order: "roman", orderLabel: "1962 Roman / SSPX" }]
+    "01-01": [{ name: "Octave of Christmas", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Eighth day of the Christmas Octave honoring Our Lord's Circumcision and the Holy Name of Jesus." }],
+    "01-06": [{ name: "Epiphany of Our Lord", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Manifestation of Christ to the Gentiles (the Three Magi), at His Baptism in the Jordan, and at Cana." }],
+    "01-15": [{ name: "St. Paul, First Hermit", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Early desert father of the Thebaid visited by St. Anthony before his holy death." }],
+    "01-17": [
+      { name: "St. Anthony, Abbot", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Patriarch of desert monks in Egypt who overcame severe demonic assaults through prayer, fasting, and solitude." },
+      { name: "St. Anthony, Abbot (Monastic Feast)", rank: "2nd Class", litColor: "White", order: "benedictine", orderLabel: "Benedictine", bio: "Honored as a foundational father of monastic life preceding St. Benedict." }
+    ],
+    "01-21": [{ name: "St. Agnes, Virgin & Martyr", rank: "3rd Class", litColor: "Red", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Roman virgin martyr famed for spotless purity and steadfastness in Christ." }],
+    "01-25": [{ name: "Conversion of St. Paul", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Saul's encounter with the Risen Lord on the road to Damascus, transforming him into the Apostle of the Gentiles." }],
+    "01-28": [{ name: "Translation of St. Thomas Aquinas", rank: "2nd Class", litColor: "White", order: "dominican", orderLabel: "Dominican", bio: "Transfer of the relics of the Angelic Doctor, whose theological synthesis guides Catholic doctrine." }],
+    "02-02": [{ name: "Purification of B.V.M. (Candlemas)", rank: "2nd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Presentation of the Child Jesus in the Temple and purification of Our Lady, marked by the blessing of candles." }],
+    "02-10": [
+      { name: "St. Scholastica, Virgin", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Twin sister of St. Benedict and founder of Benedictine nuns, renowned for contemplative prayer." },
+      { name: "St. Scholastica, Virgin (Patronal)", rank: "2nd Class", litColor: "White", order: "benedictine", orderLabel: "Benedictine", bio: "Solemnly venerated across the Benedictine family for her spiritual union with St. Benedict." }
+    ],
+    "02-11": [{ name: "Apparition of B.V.M. at Lourdes", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Appearances of the Immaculate Conception to St. Bernadette Soubirous in 1858 calling for prayer and penance." }],
+    "02-22": [{ name: "Chair of St. Peter at Antioch", rank: "2nd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Commemorates St. Peter's apostolic teaching authority and pastoral governance over the Church." }],
+    "03-07": [
+      { name: "St. Thomas Aquinas, Doctor", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Dominican friar and Doctor of the Church, author of the Summa Theologiae and Eucharistic hymns." },
+      { name: "St. Thomas Aquinas (1st Class Order)", rank: "1st Class", litColor: "White", order: "dominican", orderLabel: "Dominican", bio: "Principal Doctor of the Order of Preachers, celebrated with first-class solemnity." }
+    ],
+    "03-19": [{ name: "St. Joseph, Spouse of B.V.M.", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Just husband of Mary and foster-father of Jesus; patron of the Universal Church and a happy death." }],
+    "03-21": [
+      { name: "St. Benedict, Abbot", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Founder of Western monasticism at Monte Cassino and author of the Holy Rule (ora et labora)." },
+      { name: "St. Benedict, Abbot (Founder)", rank: "1st Class", litColor: "White", order: "benedictine", orderLabel: "Benedictine", bio: "Our Holy Father St. Benedict, celebrated as first-class feast throughout the Benedictine Confederation." }
+    ],
+    "03-25": [{ name: "Annunciation of B.V.M.", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Archangel Gabriel's message to Mary and the Word made flesh in her womb at her fiat." }],
+    "04-05": [{ name: "St. Vincent Ferrer, Confessor", rank: "3rd Class", litColor: "White", order: "dominican", orderLabel: "Dominican", bio: "Zealous Dominican preacher who called souls to repentance and fear of the Last Judgment." }],
+    "04-25": [{ name: "St. Mark, Evangelist", rank: "2nd Class", litColor: "Red", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Disciple of St. Peter and author of the second Gospel; Greater Litanies day in the 1962 calendar." }],
+    "04-30": [
+      { name: "St. Catherine of Siena, Virgin", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Dominican tertiary and mystic who labored for ecclesiastical unity and reform with fearless charity." },
+      { name: "St. Catherine of Siena (2nd Class)", rank: "2nd Class", litColor: "White", order: "dominican", orderLabel: "Dominican", bio: "Venerated as a great glory of the Dominican Third Order." }
+    ],
+    "05-01": [{ name: "St. Joseph the Workman", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Sanctifies Christian labor and family life through St. Joseph's hidden work alongside Jesus." }],
+    "05-16": [{ name: "St. Simon Stock, Confessor", rank: "Proper", litColor: "White", order: "carmelite", orderLabel: "Carmelite", bio: "Carmelite general closely associated in tradition with devotion to the Brown Scapular of Mount Carmel." }],
+    "05-31": [{ name: "Queenship of Mary", rank: "2nd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Honors Mary's royal dignity as Queen of Heaven and Earth beside Christ the King." }],
+    "06-13": [
+      { name: "St. Anthony of Padua, Doctor", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Franciscan friar and eloquent preacher of the Gospel, invoked for lost things and spiritual clarity." },
+      { name: "St. Anthony of Padua (2nd Class)", rank: "2nd Class", litColor: "White", order: "franciscan", orderLabel: "Franciscan", bio: "Celebrated with second-class rank across Franciscan families." }
+    ],
+    "06-24": [{ name: "Nativity of St. John the Baptist", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Birth of the Precursor, sanctified in the womb at the Visitation, pointing to the Lamb of God." }],
+    "06-29": [{ name: "Ss. Peter & Paul, Apostles", rank: "1st Class", litColor: "Red", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Chief pillars of the Church in Rome who sealed their witness by martyrdom under Nero." }],
+    "07-01": [{ name: "Most Precious Blood of Our Lord", rank: "1st Class", litColor: "Red", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Adores the price of our redemption poured out on Calvary and made present on the altar in the Mass." }],
+    "07-15": [
+      { name: "St. Henry, Emperor", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Holy Roman Emperor who fostered monasticism, Church order, and Christian rule." },
+      { name: "St. Bonaventure, Seraphic Doctor", rank: "2nd Class", litColor: "White", order: "franciscan", orderLabel: "Franciscan", bio: "Franciscan Minister General and Doctor of the Church, famed for mystical theology and devotion to Christ." }
+    ],
+    "07-16": [
+      { name: "Commem. Our Lady of Mt. Carmel", rank: "Commem.", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Commemoration of Our Lady of Mount Carmel and the promise of the Brown Scapular." },
+      { name: "Solemnity of Our Lady of Mt. Carmel", rank: "1st Class", litColor: "White", order: "carmelite", orderLabel: "Carmelite", bio: "Supreme patronal solemnity of the Carmelite Order, honoring Mary as Mother and Queen of Carmel." }
+    ],
+    "07-20": [{ name: "St. Elias the Prophet (Father of Carmel)", rank: "1st Class", litColor: "White", order: "carmelite", orderLabel: "Carmelite", bio: "Zealous prophet of Mount Carmel whose solitary prayer and defense of the true God inspire Carmelites." }],
+    "07-26": [{ name: "St. Anne, Mother of B.V.M.", rank: "2nd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Grandmother of Jesus and mother of the Blessed Virgin Mary." }],
+    "08-02": [
+      { name: "St. Alphonsus Liguori, Doctor", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Bishop, founder of the Redemptorists, and Doctor of moral theology and prayer." },
+      { name: "Portiuncula / St. Mary of the Angels", rank: "2nd Class", litColor: "White", order: "franciscan", orderLabel: "Franciscan", bio: "Beloved chapel of St. Francis near Assisi, cradle of the Friars Minor and Poor Clares." }
+    ],
+    "08-04": [
+      { name: "St. Dominic, Confessor", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Founder of the Order of Preachers and apostle of the Most Holy Rosary for the defense of true doctrine." },
+      { name: "Our Holy Father St. Dominic", rank: "1st Class", litColor: "White", order: "dominican", orderLabel: "Dominican", bio: "First-class feast of the founder of the Dominican family." }
+    ],
+    "08-10": [{ name: "St. Lawrence, Deacon & Martyr", rank: "2nd Class", litColor: "Red", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Roman deacon martyred for Christ and charity toward the poor." }],
+    "08-11": [{ name: "St. Philomena, Virgin & Martyr", rank: "3rd Class", litColor: "Red", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Virgin martyr venerated for devotion to purity and trust in God's grace." }],
+    "08-12": [
+      { name: "St. Clare, Virgin", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Follower of St. Francis and foundress of the Poor Clares, living a life of evangelical poverty and prayer." },
+      { name: "St. Clare of Assisi (2nd Class)", rank: "2nd Class", litColor: "White", order: "franciscan", orderLabel: "Franciscan", bio: "Celebrated with second-class rank throughout the Franciscan Order." }
+    ],
+    "08-15": [{ name: "Assumption of B.V.M.", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Bodily assumption of the Immaculate Mother of God into heavenly glory at the end of her earthly life." }],
+    "08-20": [
+      { name: "St. Bernard, Abbot & Doctor", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Cistercian abbot and Doctor of the Church, known as the Mellifluous Doctor for his Marian devotion." },
+      { name: "St. Bernard (Cistercian/Benedictine)", rank: "2nd Class", litColor: "White", order: "benedictine", orderLabel: "Benedictine", bio: "Honored in the Benedictine/Cistercian monastic tradition for monastic reform and sacred eloquence." }
+    ],
+    "09-03": [{ name: "St. Pius X, Pope & Confessor", rank: "2nd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Pope who encouraged frequent and early Holy Communion, reformed sacred music, and opposed modernism." }],
+    "09-08": [{ name: "Nativity of B.V.M.", rank: "2nd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Birth of the Blessed Virgin Mary, dawn of salvation heralding the Sun of Justice." }],
+    "09-14": [{ name: "Exaltation of the Holy Cross", rank: "2nd Class", litColor: "Red", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Exalts the Cross of Christ as the instrument of our salvation and glory." }],
+    "09-17": [
+      { name: "Impression of Stigmata of St. Francis", rank: "Commem.", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Commemorates St. Francis receiving the five wounds of Christ on Mount Alvernia." },
+      { name: "Stigmata of Our Father St. Francis", rank: "2nd Class", litColor: "White", order: "franciscan", orderLabel: "Franciscan", bio: "Major Franciscan feast celebrating his conformity to Christ Crucified on Mount Alvernia." }
+    ],
+    "09-29": [{ name: "Dedication of St. Michael the Archangel", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Honors St. Michael, prince of the heavenly host and defender of the Church in spiritual battle." }],
+    "10-03": [
+      { name: "St. Therese of the Child Jesus", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Carmelite nun of Lisieux who taught the 'Little Way' of childlike trust and love in all things." },
+      { name: "St. Therese of Lisieux (2nd Class)", rank: "2nd Class", litColor: "White", order: "carmelite", orderLabel: "Carmelite", bio: "Celebrated with second-class rank in Carmel as a shining flower of the Carmelite rule." }
+    ],
+    "10-04": [
+      { name: "St. Francis of Assisi, Confessor", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Seraphic patriarch who embraced Lady Poverty and rebuilt the Church through Gospel simplicity." },
+      { name: "Our Seraphic Father St. Francis", rank: "1st Class", litColor: "White", order: "franciscan", orderLabel: "Franciscan", bio: "First-class feast of the founder of the Franciscan Order." }
+    ],
+    "10-07": [
+      { name: "Our Lady of the Most Holy Rosary", rank: "2nd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Commemorates Our Lady's aid through the Rosary, notably at the naval victory of Lepanto (1571)." },
+      { name: "Solemnity of the Holy Rosary", rank: "1st Class", litColor: "White", order: "dominican", orderLabel: "Dominican", bio: "First-class feast in the Dominican Order, guardian and promoter of the Rosary." }
+    ],
+    "10-15": [
+      { name: "St. Teresa of Avila, Virgin", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Carmelite reformer and Doctor of prayer who guided souls through mental prayer toward union with God." },
+      { name: "Our Holy Mother St. Teresa of Jesus", rank: "1st Class", litColor: "White", order: "carmelite", orderLabel: "Carmelite", bio: "First-class feast of the reformer of the Discalced Carmelites." }
+    ],
+    "11-01": [{ name: "All Saints", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Honors all the saints in heaven, known and unknown, who have reached the crown of eternal life." }],
+    "11-02": [{ name: "All Souls' Day", rank: "1st Class", litColor: "Black", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Day of suffrages, Masses, and prayers for all the faithful departed undergoing purification in Purgatory." }],
+    "11-12": [{ name: "All Saints of the Order of Preachers", rank: "2nd Class", litColor: "White", order: "dominican", orderLabel: "Dominican", bio: "Commemorates all holy friars, nuns, and tertiaries of the Dominican family." }],
+    "11-13": [{ name: "All Saints of the Benedictine Order", rank: "2nd Class", litColor: "White", order: "benedictine", orderLabel: "Benedictine", bio: "Commemorates all saints and blessed of the Benedictine monastic family." }],
+    "11-14": [{ name: "All Saints of the Carmelite Order", rank: "2nd Class", litColor: "White", order: "carmelite", orderLabel: "Carmelite", bio: "Commemorates all Carmelite saints, martyrs, and contemplatives." }],
+    "11-24": [
+      { name: "St. John of the Cross, Doctor", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Carmelite mystic and Doctor of the Church, master of purification and union with God." },
+      { name: "Our Father St. John of the Cross", rank: "2nd Class", litColor: "White", order: "carmelite", orderLabel: "Carmelite", bio: "Second-class feast in Carmel honoring co-founder of the Discalced Carmelite reform." }
+    ],
+    "11-29": [{ name: "All Saints of the Seraphic Order", rank: "2nd Class", litColor: "White", order: "franciscan", orderLabel: "Franciscan", bio: "Commemorates all saints of the First, Second, and Third Orders of St. Francis." }],
+    "12-06": [{ name: "St. Nicholas, Bishop & Confessor", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Bishop of Myra celebrated for generosity, protection of children, and defense of the Faith." }],
+    "12-07": [{ name: "St. Ambrose, Bishop & Doctor", rank: "3rd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Bishop of Milan and Doctor of the Church who instructed and baptized St. Augustine." }],
+    "12-08": [
+      { name: "Immaculate Conception of B.V.M.", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Preservation of the Blessed Virgin Mary from all stain of original sin from the first moment of her conception." },
+      { name: "Patronal Feast of the Franciscan Order", rank: "1st Class", litColor: "White", order: "franciscan", orderLabel: "Franciscan", bio: "Solemn patronal feast of the Franciscan Order, champions of the Immaculate Conception." }
+    ],
+    "12-13": [{ name: "St. Lucy, Virgin & Martyr", rank: "3rd Class", litColor: "Red", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Syracusan virgin martyr whose name signifies light in Christ." }],
+    "12-21": [{ name: "St. Thomas, Apostle", rank: "2nd Class", litColor: "Red", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Apostle who confessed 'My Lord and my God!' upon seeing the Risen Christ." }],
+    "12-25": [{ name: "Nativity of Our Lord (Christmas)", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Birth of Jesus Christ in Bethlehem: 'And the Word was made flesh, and dwelt among us' (John 1:14)." }],
+    "12-26": [{ name: "St. Stephen, First Martyr", rank: "2nd Class", litColor: "Red", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "First Christian martyr (protomartyr), full of grace and fortitude, who prayed for his persecutors." }],
+    "12-27": [{ name: "St. John, Apostle & Evangelist", rank: "2nd Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Beloved disciple entrusted with the care of Our Lady at Calvary and author of the fourth Gospel." }],
+    "12-28": [{ name: "Holy Innocents, Martyrs", rank: "2nd Class", litColor: "Red", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Infants of Bethlehem slain by Herod who gave their lives as unconscious witnesses to Christ." }]
   };
 
   const LIT_COLORS = { White: "#f7f5ee", Red: "#b81d24", Green: "#236b38", Violet: "#6b3fa0", Black: "#222222" };
@@ -939,39 +1026,55 @@
     const mmdd = `${String(dateObj.getMonth() + 1).padStart(2, "0")}-${String(dateObj.getDate()).padStart(2, "0")}`;
     const dailySaint = DAILY_ROMAN_SAINTS[mmdd] || "Commemoration of the Saints";
 
-    const entries = [{ name: dailySaint, rank: "Daily Saint / Ordo", litColor: "White", order: "roman", orderLabel: "1962 Roman Missal" }];
+    const entries = [];
+    if (MULTI_ORDER_FEASTS[mmdd]) {
+      entries.push(...MULTI_ORDER_FEASTS[mmdd]);
+    } else {
+      entries.push({
+        name: dailySaint,
+        rank: "1962 Ordo / Saint",
+        litColor: "White",
+        order: "roman",
+        orderLabel: "1962 Roman Missal",
+        bio: `Traditional Roman liturgical observance for ${dailySaint} (${mmdd}).`
+      });
+    }
 
-    if (isSameYMD(dateObj, septuagesima)) entries.push({ name: "Septuagesima Sunday", rank: "1st Class", litColor: "Violet", order: "roman", orderLabel: "1962 Roman / SSPX" });
-    if (isSameYMD(dateObj, ashWed)) entries.push({ name: "Ash Wednesday", rank: "1st Class", litColor: "Violet", order: "roman", orderLabel: "1962 Roman / SSPX" });
-    if (isSameYMD(dateObj, palmSun)) entries.push({ name: "Palm Sunday", rank: "1st Class", litColor: "Violet", order: "roman", orderLabel: "1962 Roman / SSPX" });
-    if (isSameYMD(dateObj, goodFri)) entries.push({ name: "Good Friday", rank: "1st Class", litColor: "Black", order: "roman", orderLabel: "1962 Roman / SSPX" });
-    if (isSameYMD(dateObj, easter)) entries.push({ name: "Easter Sunday", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" });
-    if (isSameYMD(dateObj, ascension)) entries.push({ name: "Ascension Thursday", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" });
-    if (isSameYMD(dateObj, pentecost)) entries.push({ name: "Pentecost Sunday", rank: "1st Class", litColor: "Red", order: "roman", orderLabel: "1962 Roman / SSPX" });
-    if (isSameYMD(dateObj, trinity)) entries.push({ name: "Most Holy Trinity", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" });
-    if (isSameYMD(dateObj, corpus)) entries.push({ name: "Corpus Christi", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" });
-    if (isSameYMD(dateObj, sacredHeart)) entries.push({ name: "Most Sacred Heart of Jesus", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" });
-
-    if (MULTI_ORDER_FEASTS[mmdd]) entries.push(...MULTI_ORDER_FEASTS[mmdd]);
+    if (isSameYMD(dateObj, septuagesima)) entries.push({ name: "Septuagesima Sunday", rank: "1st Class", litColor: "Violet", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Opens the pre-Lenten season of recollection and penance leading toward Lent." });
+    if (isSameYMD(dateObj, ashWed)) entries.push({ name: "Ash Wednesday", rank: "1st Class", litColor: "Violet", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Beginning of Lent marked by the imposition of blessed ashes and a strict day of fast and abstinence." });
+    if (isSameYMD(dateObj, palmSun)) entries.push({ name: "Palm Sunday", rank: "1st Class", litColor: "Violet", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Sunday of the Passion entering Holy Week with the blessing and procession of palms." });
+    if (isSameYMD(dateObj, goodFri)) entries.push({ name: "Good Friday", rank: "1st Class", litColor: "Black", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Day of Our Lord's Passion and Crucifixion; fast and complete abstinence." });
+    if (isSameYMD(dateObj, easter)) entries.push({ name: "Easter Sunday", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Resurrection of Our Lord Jesus Christ from the dead—feast of feasts." });
+    if (isSameYMD(dateObj, ascension)) entries.push({ name: "Ascension Thursday", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Fortieth day after Easter when Christ ascended body and soul into heaven." });
+    if (isSameYMD(dateObj, pentecost)) entries.push({ name: "Pentecost Sunday", rank: "1st Class", litColor: "Red", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Descent of the Holy Ghost upon the Apostles and birth of the Church's public mission." });
+    if (isSameYMD(dateObj, trinity)) entries.push({ name: "Most Holy Trinity", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Feast honoring One God in Three Divine Persons: Father, Son, and Holy Ghost." });
+    if (isSameYMD(dateObj, corpus)) entries.push({ name: "Corpus Christi", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Solemn public adoration and procession of the Real Presence of Christ in the Blessed Sacrament." });
+    if (isSameYMD(dateObj, sacredHeart)) entries.push({ name: "Most Sacred Heart of Jesus", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX", bio: "Devotion to the pierced Sacred Heart of Jesus, fountain of mercy, love, and reparation." });
 
     const emberDates = getEmberDayDates(year, easter);
     const isEmberDay = emberDates.some(ed => isSameYMD(ed, dateObj));
     if (isEmberDay) {
-      entries.push({ name: "Ember Day (Fast, Abstinence & Ordination Prayer)", rank: "2nd Class / Ember", litColor: "Violet", order: "roman", orderLabel: "1962 Roman & Orders" });
+      entries.push({
+        name: "Ember Day (Fast & Abstinence)",
+        rank: "Ember Fast",
+        litColor: "Violet",
+        order: "roman",
+        orderLabel: "1962 Roman & All Traditional Orders",
+        bio: "Seasonal Ember Day of fasting, abstinence, and prayer for vocations and holy ordinations across the Roman, Dominican, Franciscan, Carmelite, and Benedictine traditions."
+      });
     }
 
     const isLent = dateObj > ashWed && dateObj < easter;
     const isAdvent = dateObj.getMonth() === 11 && dateObj.getDate() < 25;
     const isPaschal = dateObj > easter && dateObj < pentecost;
-    const hasMajorFeast = entries.length > 1;
-    const seasonColor = hasMajorFeast ? entries[1].litColor : ((isLent || isAdvent || (dateObj >= septuagesima && dateObj < ashWed)) ? "Violet" : isPaschal ? "White" : "Green");
+    const seasonColor = entries.length ? entries[0].litColor : ((isLent || isAdvent || (dateObj >= septuagesima && dateObj < ashWed)) ? "Violet" : isPaschal ? "White" : "Green");
 
     const dow = dateObj.getDay();
     let rule = "Standard Liturgical Observance";
     if (isSameYMD(dateObj, ashWed) || isSameYMD(dateObj, goodFri)) {
-      rule = "1962 Fast & Complete Abstinence (All ages 7+ abstain; ages 21–59 fast)";
+      rule = "1962 Fast & Complete Abstinence (Abstinence ages 7+; Fast ages 21–59) + All Traditional Orders";
     } else if (isEmberDay) {
-      rule = "Traditional Ember Day Fast & Abstinence (Roman, Dominican, Franciscan, Carmelite & Benedictine observance)";
+      rule = "Ember Day Fast & Abstinence (1962 Roman + Dominican, Franciscan, Carmelite & Benedictine)";
     } else if (isLent && dow === 0) {
       rule = "Lenten Sunday (No fast on Sundays; traditional meatless Lenten discipline)";
     } else if (isLent && dow === 5) {
@@ -979,7 +1082,7 @@
     } else if (isLent) {
       rule = "Lenten Weekday: 1962 Fast & Partial Abstinence (meat at principal meal only) + Orders Lenten penance";
     } else if (dow === 5) {
-      rule = "Traditional Friday Abstinence (No meat — Roman, Dominican, Franciscan, Carmelite & Benedictine)";
+      rule = "Traditional Friday Abstinence (No meat — 1962 Roman + Dominican, Franciscan, Carmelite & Benedictine)";
     } else if (dow === 0) {
       rule = "Sunday Mass Obligation";
     }
@@ -988,8 +1091,10 @@
   }
 
   let completedIds = [];
+  let calViewMode = "day";
   let calViewDate = new Date();
   let selectedCalDate = new Date();
+  let selectedSaintEntry = null;
   let FULL_DR_CACHE = null;
   const DR_SOURCE_URL = "https://raw.githubusercontent.com/xxruyle/Bible-DouayRheims/master/EntireBible-DR.json";
 
@@ -1141,7 +1246,12 @@
     document.getElementById("screenTitle").innerHTML = headingText;
     document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
     if (btnEl) btnEl.classList.add("active");
-    if (tabName === "calendar") drawCalendar();
+    if (tabName === "calendar") {
+      calViewMode = "day";
+      document.getElementById("calViewModeSelect").value = "day";
+      selectedSaintEntry = null;
+      drawCalendar();
+    }
     if (tabName === "dashboard") renderDashboard();
     if (tabName === "academy") closeReaderScreen();
   }
@@ -1223,21 +1333,13 @@
         quizQuestions = [
           {
             q: `According to ${b.name} Chapter ${chapterNum} (Verse 1) in the Douay-Rheims text above, which statement appears at the opening of this chapter?`,
-            options: [
-              v1,
-              "And all the elders of the city gathered together in silence at the gate.",
-              "Now after these things there was great peace throughout all the provinces."
-            ],
+            options: [v1, "And all the elders of the city gathered together in silence at the gate.", "Now after these things there was great peace throughout all the provinces."],
             answer: 0,
             why: `Verified directly in ${b.name} ${chapterNum}:1 above.`
           },
           {
             q: `According to the concluding verse (${b.name} ${chapterNum}:${vLastNum}) in the text above, how does this chapter end?`,
-            options: [
-              vLast,
-              "And they departed every man unto his own house in Jerusalem.",
-              "So the king commanded that the gates be shut until the morning."
-            ],
+            options: [vLast, "And they departed every man unto his own house in Jerusalem.", "So the king commanded that the gates be shut until the morning."],
             answer: 0,
             why: `Verified directly in ${b.name} ${chapterNum}:${vLastNum} above.`
           }
@@ -1346,20 +1448,95 @@
     }
   }
 
-  function moveCalMonth(delta) {
-    calViewDate = new Date(calViewDate.getFullYear(), calViewDate.getMonth() + delta, 1);
+  function changeCalViewMode(newMode) {
+    calViewMode = newMode;
+    selectedSaintEntry = null;
     drawCalendar();
   }
 
+  function moveCalPeriod(delta) {
+    if (calViewMode === "day") {
+      selectedCalDate = shiftDays(selectedCalDate, delta);
+      calViewDate = new Date(selectedCalDate.getFullYear(), selectedCalDate.getMonth(), 1);
+    } else if (calViewMode === "week") {
+      selectedCalDate = shiftDays(selectedCalDate, delta * 7);
+      calViewDate = new Date(selectedCalDate.getFullYear(), selectedCalDate.getMonth(), 1);
+    } else {
+      calViewDate = new Date(calViewDate.getFullYear(), calViewDate.getMonth() + delta, 1);
+      selectedCalDate = new Date(calViewDate.getFullYear(), calViewDate.getMonth(), 1);
+    }
+    selectedSaintEntry = null;
+    drawCalendar();
+  }
+
+  function selectSaintToRead(y, m, d, entryIdx) {
+    selectedCalDate = new Date(y, m, d);
+    const info = getDayEntries(selectedCalDate);
+    selectedSaintEntry = info.entries[entryIdx] || null;
+    renderSelectedCalDetail();
+  }
+
   function drawCalendar() {
+    const container = document.getElementById("calViewContainer");
+    const heading = document.getElementById("calHeading");
+
+    if (calViewMode === "day") {
+      heading.textContent = selectedCalDate.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+      const info = getDayEntries(selectedCalDate);
+      const y = selectedCalDate.getFullYear(), m = selectedCalDate.getMonth(), d = selectedCalDate.getDate();
+      const btnsHtml = info.entries.map((e, idx) => `
+        <button type="button" class="saint-select-btn ord-${e.order}" onclick="selectSaintToRead(${y}, ${m}, ${d}, ${idx})">
+          <span>${e.name} <small style="font-weight:500; opacity:0.92;">(${e.orderLabel} • ${e.rank})</small></span>
+          <span>Read &rarr;</span>
+        </button>
+      `).join("");
+
+      container.innerHTML = `
+        <div class="day-view-card">
+          <strong>${selectedCalDate.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })}</strong>
+          <p style="font-size:0.85rem; color:var(--muted); margin-top:0.2rem;">Click any saint or observance below to read about them:</p>
+          <div class="saint-btn-list">${btnsHtml}</div>
+        </div>
+      `;
+      renderSelectedCalDetail();
+      return;
+    }
+
+    if (calViewMode === "week") {
+      const startOfWeek = shiftDays(selectedCalDate, -selectedCalDate.getDay());
+      const endOfWeek = shiftDays(startOfWeek, 6);
+      heading.textContent = `${startOfWeek.toLocaleDateString("en-US", { month: "short", day: "numeric" })} – ${endOfWeek.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`;
+
+      let html = `<div class="cal-grid"><div class="dow">Sun</div><div class="dow">Mon</div><div class="dow">Tue</div><div class="dow">Wed</div><div class="dow">Thu</div><div class="dow">Fri</div><div class="dow">Sat</div></div><div class="cal-grid">`;
+      for (let i = 0; i < 7; i++) {
+        const dObj = shiftDays(startOfWeek, i);
+        const y = dObj.getFullYear(), m = dObj.getMonth(), day = dObj.getDate();
+        const info = getDayEntries(dObj);
+        const isSel = isSameYMD(dObj, selectedCalDate);
+        const dotBg = LIT_COLORS[info.seasonColor] || "#236b38";
+        const pillsHtml = info.entries.map((e, eIdx) => `<span class="feast-pill ord-${e.order}" onclick="event.stopPropagation(); selectSaintToRead(${y}, ${m}, ${day}, ${eIdx})">${e.name}</span>`).join("");
+
+        html += `
+          <button type="button" class="day-box ${isSel ? "active" : ""}" onclick="selectCalendarDay(${y}, ${m}, ${day})">
+            <div class="day-head"><span class="day-num">${m + 1}/${day}</span><span class="color-dot" style="background:${dotBg};" title="Vestment Color: ${info.seasonColor}"></span></div>
+            ${pillsHtml}
+          </button>
+        `;
+      }
+      html += `</div>`;
+      container.innerHTML = html;
+      renderSelectedCalDetail();
+      return;
+    }
+
+    // Month View
     const y = calViewDate.getFullYear();
     const m = calViewDate.getMonth();
-    document.getElementById("calHeading").textContent = calViewDate.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+    heading.textContent = calViewDate.toLocaleDateString("en-US", { month: "long", year: "numeric" });
 
     const firstDow = new Date(y, m, 1).getDay();
     const daysInMonth = new Date(y, m + 1, 0).getDate();
-    const container = document.getElementById("calDaysContainer");
-    let html = "";
+    let html = `<div class="cal-grid"><div class="dow">Sun</div><div class="dow">Mon</div><div class="dow">Tue</div><div class="dow">Wed</div><div class="dow">Thu</div><div class="dow">Fri</div><div class="dow">Sat</div></div><div class="cal-grid">`;
 
     for (let i = 0; i < firstDow; i++) html += `<div class="day-box empty"></div>`;
 
@@ -1368,7 +1545,7 @@
       const info = getDayEntries(dObj);
       const isSel = isSameYMD(dObj, selectedCalDate);
       const dotBg = LIT_COLORS[info.seasonColor] || "#236b38";
-      const pillsHtml = info.entries.map(e => `<span class="feast-pill ord-${e.order}">${e.name}</span>`).join("");
+      const pillsHtml = info.entries.map((e, eIdx) => `<span class="feast-pill ord-${e.order}" onclick="event.stopPropagation(); selectSaintToRead(${y}, ${m}, ${day}, ${eIdx})">${e.name}</span>`).join("");
 
       html += `
         <button type="button" class="day-box ${isSel ? "active" : ""}" onclick="selectCalendarDay(${y}, ${m}, ${day})">
@@ -1377,21 +1554,43 @@
         </button>
       `;
     }
+    html += `</div>`;
     container.innerHTML = html;
     renderSelectedCalDetail();
   }
 
   function selectCalendarDay(y, m, d) {
     selectedCalDate = new Date(y, m, d);
+    selectedSaintEntry = null;
     drawCalendar();
   }
 
   function renderSelectedCalDetail() {
     const info = getDayEntries(selectedCalDate);
     const dateLabel = selectedCalDate.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
-    const feastsHtml = info.entries.map(e => `<div class="detail-feast-card ord-${e.order}"><div style="font-size:0.72rem; text-transform:uppercase; opacity:0.9;">${e.orderLabel} • ${e.rank} • Vestments: ${e.litColor}</div><div style="font-size:1rem; font-weight:700; margin-top:0.15rem;">${e.name}</div></div>`).join("");
+    const y = selectedCalDate.getFullYear(), m = selectedCalDate.getMonth(), d = selectedCalDate.getDate();
 
-    document.getElementById("calDayDetail").innerHTML = `<span class="badge">Vestments: ${info.seasonColor} • ${info.rule}</span><h3>${dateLabel}</h3>${feastsHtml}`;
+    const activeSaint = selectedSaintEntry || info.entries[0] || null;
+    const saintBioHtml = activeSaint
+      ? `
+        <div class="saint-bio-box">
+          <span class="badge">${activeSaint.orderLabel} • ${activeSaint.rank} • Vestments: ${activeSaint.litColor}</span>
+          <h4 style="margin-top:0.2rem;">${activeSaint.name}</h4>
+          <p style="margin-top:0.35rem; font-size:0.9rem;">${activeSaint.bio || "Traditional Catholic commemoration honored in the liturgical calendar."}</p>
+        </div>
+      `
+      : "";
+
+    const listHtml = info.entries.map((e, idx) => `
+      <button type="button" class="btn ghost" style="padding:0.35rem 0.65rem; font-size:0.78rem; margin-right:0.35rem; margin-top:0.35rem;" onclick="selectSaintToRead(${y}, ${m}, ${d}, ${idx})">${e.name}</button>
+    `).join("");
+
+    document.getElementById("calDayDetail").innerHTML = `
+      <span class="badge">Vestments: ${info.seasonColor} • ${info.rule}</span>
+      <h3>${dateLabel}</h3>
+      <div style="margin-top:0.35rem;">${listHtml}</div>
+      ${saintBioHtml}
+    `;
   }
 
   function renderOrdersDirectory() {
@@ -1404,6 +1603,8 @@
   }
 
   async function resetCourseProgress() {
+    const confirmed = window.confirm("Are you sure you want to reset all of your saved course progress? This will clear all completed lessons and tests.");
+    if (!confirmed) return;
     completedIds = [];
     await saveCompleted();
     renderAcademy();
