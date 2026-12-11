@@ -1708,12 +1708,6 @@
     startTrackItem(itemId);
   }
 
-  function launchFromDashboard(itemId) {
-    const academyBtn = document.querySelector('.nav-item[data-tab="academy"]');
-    openTab("academy", "Academy", academyBtn);
-    startTrackItem(itemId);
-  }
-
   function setLangMode(mode) {
     ["lBtnBoth", "lBtnEn", "lBtnLa"].forEach(id => document.getElementById(id).classList.remove("active"));
     document.getElementById(mode === "both" ? "lBtnBoth" : mode === "en" ? "lBtnEn" : "lBtnLa").classList.add("active");
@@ -1981,12 +1975,15 @@
     const backBtnHtml = `<button type="button" class="btn ghost" onclick="closeReaderScreen()">&larr; ${langMode === "la" ? "Redi ad Academiam" : "Back to Academy"}</button>`;
 
     if (item.bookMeta) {
-      card.innerHTML = `<div class="reader-top">${backBtnHtml}<span class="badge">${item.category}</span></div><h3>${item.title}</h3><p style="margin-top:0.5rem;">Loading Douay-Rheims / Vulgata chapter...</p>`;
+      card.innerHTML = `<div class="reader-top">${backBtnHtml}<span class="badge">${item.category}</span></div><h3>${item.title}</h3><p style="margin-top:0.5rem;">Loading Douay-Rheims chapter...</p>`;
       card.scrollIntoView({ behavior: "smooth" });
 
       const drData = await ensureFullDouayLoaded();
       const b = item.bookMeta;
-      const bookChaptersObj = drData && (drData[b.key] || drData[b.name]) ? (drData[b.key] || drData[b.name]) : null;
+      const bookChaptersObj =
+        drData && (drData[b.key] || drData[b.name] || drData[b.name.split(" (")[0]])
+          ? (drData[b.key] || drData[b.name] || drData[b.name.split(" (")[0]])
+          : null;
       const totalCh = bookChaptersObj ? Object.keys(bookChaptersObj).length : b.chapters;
       const chKey = String(chapterNum);
       const versesObj = bookChaptersObj && bookChaptersObj[chKey] ? bookChaptersObj[chKey] : null;
@@ -1997,19 +1994,19 @@
       if (versesObj) {
         const verseNums = Object.keys(versesObj);
         const formattedVerses = verseNums.map(v => `<strong>${v}.</strong> ${versesObj[v]}`).join("<br />");
-        const latinVulgateBlock = `<div class="la-text" style="padding:0.85rem; margin-bottom:0.75rem; background:var(--surface-warm); border-radius:6px;"><span class="col-tag">Vulgata Clementina • Liber ${b.name}, Caput ${chapterNum} (${verseNums.length} Versus)</span><p>${item.summaryLa}</p></div>`;
+        const latinNote = `<div class="la-text" style="padding:0.75rem; margin-bottom:0.75rem; background:var(--surface-warm); border-radius:6px;"><span class="col-tag">Vulgata Clementina • Liber ${b.name}, Caput ${chapterNum}</span><p>${item.summaryLa}</p></div>`;
 
-        if (langMode === "la") {
-          passageHtml = `<div class="scripture-box">${latinVulgateBlock}</div>`;
-        } else if (langMode === "both") {
-          passageHtml = `<div class="scripture-box">${latinVulgateBlock}<span class="col-tag">Douay-Rheims Text • ${b.name} Chapter ${chapterNum} (${verseNums.length} Verses)</span><div>${formattedVerses}</div></div>`;
+        if (langMode === "both") {
+          passageHtml = `<div class="scripture-box">${latinNote}<span class="col-tag">Douay-Rheims Text • ${b.name} Chapter ${chapterNum} (${verseNums.length} Verses)</span><div>${formattedVerses}</div></div>`;
+        } else if (langMode === "la") {
+          passageHtml = `<div class="scripture-box">${latinNote}<span class="col-tag">Douay-Rheims Text • ${b.name} Chapter ${chapterNum}</span><div>${formattedVerses}</div></div>`;
         } else {
           passageHtml = `<div class="scripture-box"><span class="col-tag">Douay-Rheims Text • ${b.name} Chapter ${chapterNum} (${verseNums.length} Verses)</span><div>${formattedVerses}</div></div>`;
         }
 
         quizQuestions = buildDeepChapterQuiz(b, chapterNum, versesObj, bookChaptersObj);
       } else {
-        passageHtml = `<div class="scripture-box"><p>${langMode === "la" ? item.summaryLa : item.summaryEn}</p></div>`;
+        passageHtml = `<div class="scripture-box"><p>${item.summaryEn}</p></div>`;
       }
 
       ACTIVE_QUIZ_DATA = { itemId, questions: quizQuestions, chapterNum, totalCh };
