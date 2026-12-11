@@ -154,6 +154,14 @@
       margin-bottom: 1.25rem;
       box-shadow: 0 3px 10px rgba(0,0,0,0.06);
     }
+    .reader-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+      flex-wrap: wrap;
+    }
     .badge {
       display: inline-block;
       font-family: system-ui, sans-serif;
@@ -259,7 +267,7 @@
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; font-family: system-ui, sans-serif; }
     .dow { text-align: center; font-size: 0.74rem; font-weight: 700; color: var(--muted); padding: 0.35rem 0; }
     .day-box {
-      min-height: 92px;
+      min-height: 98px;
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 6px;
@@ -280,7 +288,7 @@
     .feast-pill {
       display: block;
       width: 100%;
-      font-size: 0.64rem;
+      font-size: 0.63rem;
       font-weight: 600;
       line-height: 1.2;
       color: #fff;
@@ -344,7 +352,7 @@
       .nav-item { flex: 1; text-align: center; padding: 0.68rem 0.45rem; font-size: 0.73rem; border-left: none; border-top: 3px solid transparent; white-space: nowrap; }
       .nav-item.active { border-top-color: var(--gold); }
       .bilingual-row { grid-template-columns: 1fr; }
-      .day-box { min-height: 58px; }
+      .day-box { min-height: 62px; }
       .feast-pill { font-size: 0.58rem; padding: 1px 2px; }
     }
   </style>
@@ -400,18 +408,18 @@
     <section id="tab-academy">
       <div class="card hidden" id="activeLessonCard"></div>
 
-      <div class="card">
+      <div class="card" id="academyBrowseCard">
         <span class="badge">Progression Academy • Pass Quiz (80%+) to Advance</span>
         <h3>Catechism &amp; Douay-Rheims Progression</h3>
         <div class="filter-bar">
           <select id="catBookFilter" onchange="renderAcademy()">
-            <option value="all">All Tracks (Sequential Lessons &amp; Tests)</option>
-            <option value="Baltimore Catechism No. 1">Baltimore Catechism No. 1 (Lessons 1–33)</option>
-            <option value="Baltimore Catechism No. 2">Baltimore Catechism No. 2 (Lessons 1–37)</option>
-            <option value="Baltimore Catechism No. 3">Baltimore Catechism No. 3 (Lessons 1–37)</option>
-            <option value="Baltimore Catechism No. 4">Baltimore Catechism No. 4 — Kinkead (Lessons 1–37)</option>
-            <option value="Roman Catechism">Roman Catechism — Council of Trent (All 39 Chapters)</option>
-            <option value="Douay-Rheims Bible">Douay-Rheims Bible — All 73 Books (1,334 Chapters)</option>
+            <option value="all">All Tracks</option>
+            <option value="Baltimore Catechism No. 1">Baltimore Catechism No. 1</option>
+            <option value="Baltimore Catechism No. 2">Baltimore Catechism No. 2</option>
+            <option value="Baltimore Catechism No. 3">Baltimore Catechism No. 3</option>
+            <option value="Baltimore Catechism No. 4">Baltimore Catechism No. 4</option>
+            <option value="Roman Catechism">Roman Catechism</option>
+            <option value="Douay-Rheims Bible">Douay-Rheims Bible</option>
           </select>
           <input type="text" id="catLessonSearch" oninput="renderAcademy()" placeholder="Search by lesson, chapter, topic, or book name..." />
         </div>
@@ -703,29 +711,118 @@
       summaryEn: enSummary,
       summaryLa: `Liber ${b.name} (${b.chapters} capita) — Vulgata Clementina, ad mentem Ecclesiae legendus.`,
       quiz: [
-        {
-          q: `In the Douay-Rheims Bible, which testament and chapter count belong to ${b.name}?`,
-          options: [`${b.testament} (${b.chapters} ${b.chapters === 1 ? "chapter" : "chapters"})`, `Not part of the 73-book Catholic canon`, `A modern book added in the 21st century`],
-          answer: 0,
-          why: `${b.name} is Book ${b.num} of 73 in the Douay-Rheims / Clementine Vulgate (${b.testament}, ${b.chapters} ${b.chapters === 1 ? "chapter" : "chapters"}).`
-        },
-        {
-          q: `Review Question (${b.name}): What is the core summary of ${b.name}?`,
-          options: [b.note, "A secular history unrelated to salvation", "An apocryphal text outside the 73-book canon"],
-          answer: 0,
-          why: `${b.name}: ${b.note}`
-        }
+        { q: `In the Douay-Rheims Bible, which testament and chapter count belong to ${b.name}?`, options: [`${b.testament} (${b.chapters} ${b.chapters === 1 ? "chapter" : "chapters"})`, `Not part of the 73-book Catholic canon`, `A modern book added in the 21st century`], answer: 0, why: `${b.name} is Book ${b.num} of 73 in the Douay-Rheims / Clementine Vulgate (${b.testament}, ${b.chapters} ${b.chapters === 1 ? "chapter" : "chapters"}).` },
+        { q: `Review Question (${b.name}): What is the core summary of ${b.name}?`, options: [b.note, "A secular history unrelated to salvation", "An apocryphal text outside the 73-book canon"], answer: 0, why: `${b.name}: ${b.note}` }
       ]
     });
   });
 
   const ORDERS_DATA = [
-    { name: "Society of St. Pius X (SSPX)", charism: "Preservation of the Traditional Latin Mass (1962), Catholic doctrine, and priestly formation.", formation: "Postulancy → Seminary philosophy & theology → Diaconate & Priesthood (or Brothers/Sisters/Third Order).", contact: "US District House: 11485 N. Farley Rd, Platte City, MO 64079 • St. Thomas Aquinas Seminary: 1208 Archbishop Lefebvre Ave, Dillwyn, VA 23936." },
+    { name: "Society of St. Pius X (SSPX)", charism: "Preservation of the Traditional Latin Mass (1962), Catholic doctrine, and priestly formation.", formation: "Postulancy → Seminary philosophy & theology → Diaconate & Priesthood (or Brothers/Sisters/Third Order).", contact: "US District House (Regina Coeli House): 11485 N. Farley Rd, Platte City, MO 64079 • St. Thomas Aquinas Seminary: 1208 Archbishop Lefebvre Ave, Dillwyn, VA 23936." },
     { name: "Dominicans (Order of Preachers — O.P.)", charism: "Contemplation and preaching sacred truth (Veritas) rooted in St. Thomas Aquinas.", formation: "Postulancy → Novitiate → Simple & Solemn Profession (First, Second, and Third Orders).", contact: "Inquire through traditional Dominican houses/priories or Third Order fraternities." },
     { name: "Franciscans & Capuchins (O.F.M. / O.F.M. Cap.)", charism: "Evangelical poverty, penance, and seraphic devotion to Christ Crucified.", formation: "Postulancy → Novitiate → Temporary & Solemn Vows (Friars, Poor Clares, Secular/Third Order).", contact: "Inquire through traditional Franciscan/Capuchin friaries or Third Order groups." },
     { name: "Carmelites (O. Carm. / OCD)", charism: "Contemplative prayer, interior recollection, and devotion to Our Lady of Mount Carmel.", formation: "Postulancy → Novitiate → Simple & Solemn Profession (Monks, Nuns, Third Order Carmelites).", contact: "Inquire through traditional Carmelite monasteries or Third Order communities." },
     { name: "Benedictines (O.S.B.)", charism: "Ora et labora (prayer and work) under the Rule of St. Benedict and solemn liturgical choir office.", formation: "Postulancy → Novitiate → Temporary & Solemn Monastic Profession (plus Oblates).", contact: "Our Lady of Guadalupe Monastery: 142 Joseph Blane Rd, Silver City, NM 88061." }
   ];
+
+  // Traditional Roman Saint for every calendar day of the year (365 days)
+  const DAILY_ROMAN_SAINTS = {
+    "01-01": "Circumcision of Our Lord / Octave of Christmas", "01-02": "Octave Day of St. Stephen", "01-03": "Octave Day of St. John", "01-04": "Octave Day of Holy Innocents",
+    "01-05": "St. Telesphorus, Pope & Martyr", "01-06": "Epiphany of Our Lord", "01-07": "Within the Octave of Epiphany", "01-08": "Within the Octave of Epiphany",
+    "01-09": "Within the Octave of Epiphany", "01-10": "Within the Octave of Epiphany", "01-11": "St. Hyginus, Pope & Martyr", "01-12": "Within the Octave of Epiphany",
+    "01-13": "Octave Day of Epiphany", "01-14": "St. Hilary, Bishop & Doctor", "01-15": "St. Paul, First Hermit", "01-16": "St. Marcellus I, Pope & Martyr",
+    "01-17": "St. Anthony, Abbot", "01-18": "St. Prisca, Virgin & Martyr", "01-19": "Ss. Marius, Martha, Audifax & Abachum", "01-20": "Ss. Fabian, Pope & Sebastian, Martyrs",
+    "01-21": "St. Agnes, Virgin & Martyr", "01-22": "Ss. Vincent & Anastasius, Martyrs", "01-23": "St. Raymond of Penafort, Confessor", "01-24": "St. Timothy, Bishop & Martyr",
+    "01-25": "Conversion of St. Paul, Apostle", "01-26": "St. Polycarp, Bishop & Martyr", "01-27": "St. John Chrysostom, Bishop & Doctor", "01-28": "St. Peter Nolasco, Confessor",
+    "01-29": "St. Francis de Sales, Bishop & Doctor", "01-30": "St. Martina, Virgin & Martyr", "01-31": "St. John Bosco, Confessor",
+    "02-01": "St. Ignatius of Antioch, Bishop & Martyr", "02-02": "Purification of B.V.M. (Candlemas)", "02-03": "St. Blaise, Bishop & Martyr", "02-04": "St. Andrew Corsini, Bishop & Confessor",
+    "02-05": "St. Agatha, Virgin & Martyr", "02-06": "St. Titus, Bishop & Confessor", "02-07": "St. Romuald, Abbot", "02-08": "St. John of Matha, Confessor",
+    "02-09": "St. Cyril of Alexandria, Bishop & Doctor", "02-10": "St. Scholastica, Virgin", "02-11": "Seven Founders of the Servite Order", "02-12": "Seven Holy Founders (Commem.)",
+    "02-13": "Feria in Season", "02-14": "St. Valentine, Priest & Martyr", "02-15": "Ss. Faustinus & Jovita, Martyrs", "02-16": "Feria in Season",
+    "02-17": "Feria in Season", "02-18": "St. Simeon, Bishop & Martyr", "02-19": "Feria in Season", "02-20": "Feria in Season",
+    "02-21": "Feria in Season", "02-22": "Chair of St. Peter at Antioch", "02-23": "St. Peter Damian, Bishop & Doctor", "02-24": "St. Matthias, Apostle",
+    "02-25": "Feria in Season", "02-26": "Feria in Season", "02-27": "St. Gabriel of Our Lady of Sorrows", "02-28": "Feria in Season", "02-29": "Feria in Season",
+    "03-01": "Feria in Season", "03-02": "Feria in Season", "03-03": "Feria in Season", "03-04": "St. Casimir, Confessor",
+    "03-05": "Feria in Season", "03-06": "Ss. Perpetua & Felicity, Martyrs", "03-07": "St. Thomas Aquinas, Doctor", "03-08": "St. John of God, Confessor",
+    "03-09": "St. Frances of Rome, Widow", "03-10": "Forty Holy Martyrs of Sebaste", "03-11": "Feria in Season", "03-12": "St. Gregory the Great, Pope & Doctor",
+    "03-13": "Feria in Season", "03-14": "Feria in Season", "03-15": "Feria in Season", "03-16": "Feria in Season",
+    "03-17": "St. Patrick, Bishop & Confessor", "03-18": "St. Cyril of Jerusalem, Bishop & Doctor", "03-19": "St. Joseph, Spouse of B.V.M.", "03-20": "Feria in Season",
+    "03-21": "St. Benedict, Abbot", "03-22": "Feria in Season", "03-23": "Feria in Season", "03-24": "St. Gabriel the Archangel",
+    "03-25": "Annunciation of B.V.M.", "03-26": "Feria in Season", "03-27": "St. John Damascene, Doctor", "03-28": "St. John Capistran, Confessor",
+    "03-29": "Feria in Season", "03-30": "Feria in Season", "03-31": "Feria in Season",
+    "04-01": "Feria in Season", "04-02": "St. Francis of Paola, Confessor", "04-03": "Feria in Season", "04-04": "St. Isidore, Bishop & Doctor",
+    "04-05": "St. Vincent Ferrer, Confessor", "04-06": "Feria in Season", "04-07": "Feria in Season", "04-08": "Feria in Season",
+    "04-09": "Feria in Season", "04-10": "Feria in Season", "04-11": "St. Leo I, Pope & Doctor", "04-12": "Feria in Season",
+    "04-13": "St. Hermenegild, Martyr", "04-14": "St. Justin, Martyr", "04-15": "Ss. Tiburtius, Valerian & Maximus", "04-16": "Feria in Season",
+    "04-17": "St. Anicetus, Pope & Martyr", "04-18": "Feria in Season", "04-19": "Feria in Season", "04-20": "Feria in Season",
+    "04-21": "St. Anselm, Bishop & Doctor", "04-22": "Ss. Soter & Caius, Popes & Martyrs", "04-23": "St. George, Martyr", "04-24": "St. Fidelis of Sigmaringen, Martyr",
+    "04-25": "St. Mark, Evangelist", "04-26": "Ss. Cletus & Marcellinus, Popes & Martyrs", "04-27": "St. Peter Canisius, Doctor", "04-28": "St. Paul of the Cross, Confessor",
+    "04-29": "St. Peter of Verona, Martyr", "04-30": "St. Catherine of Siena, Virgin",
+    "05-01": "St. Joseph the Workman", "05-02": "St. Athanasius, Bishop & Doctor", "05-03": "Finding of the Holy Cross / Ss. Alexander & Eventius", "05-04": "St. Monica, Widow",
+    "05-05": "St. Pius V, Pope & Confessor", "05-06": "St. John Before the Latin Gate", "05-07": "St. Stanislaus, Bishop & Martyr", "05-08": "Apparition of St. Michael the Archangel",
+    "05-09": "St. Gregory Nazianzen, Bishop & Doctor", "05-10": "St. Antoninus, Bishop & Confessor", "05-11": "Ss. Philip & James, Apostles", "05-12": "Ss. Nereus, Achilleus, Domitilla & Pancras",
+    "05-13": "St. Robert Bellarmine, Bishop & Doctor", "05-14": "St. Boniface, Martyr", "05-15": "St. John Baptist de la Salle, Confessor", "05-16": "St. Ubald, Bishop & Confessor",
+    "05-17": "St. Paschal Baylon, Confessor", "05-18": "St. Venantius, Martyr", "05-19": "St. Peter Celestine, Pope & Confessor", "05-20": "St. Bernardine of Siena, Confessor",
+    "05-21": "Feria in Season", "05-22": "Feria in Season", "05-23": "Feria in Season", "05-24": "Feria in Season",
+    "05-25": "St. Gregory VII, Pope & Confessor", "05-26": "St. Philip Neri, Confessor", "05-27": "St. Bede the Venerable, Doctor", "05-28": "St. Augustine of Canterbury, Bishop",
+    "05-29": "St. Mary Magdalen de Pazzi, Virgin", "05-30": "St. Felix I, Pope & Martyr", "05-31": "Queenship of B.V.M.",
+    "06-01": "St. Angela Merici, Virgin", "06-02": "Ss. Marcellinus, Peter & Erasmus, Martyrs", "06-03": "Feria in Season", "06-04": "St. Francis Caracciolo, Confessor",
+    "06-05": "St. Boniface, Bishop & Martyr", "06-06": "St. Norbert, Bishop & Confessor", "06-07": "Feria in Season", "06-08": "Feria in Season",
+    "06-09": "Ss. Primus & Felician, Martyrs", "06-10": "St. Margaret, Queen & Widow", "06-11": "St. Barnabas, Apostle", "06-12": "St. John of San Facundo, Confessor",
+    "06-13": "St. Anthony of Padua, Doctor", "06-14": "St. Basil the Great, Bishop & Doctor", "06-15": "Ss. Vitus, Modestus & Crescentia, Martyrs", "06-16": "Feria in Season",
+    "06-17": "Feria in Season", "06-18": "St. Ephraem Syrian, Deacon & Doctor", "06-19": "St. Juliana Falconieri, Virgin", "06-20": "St. Silverius, Pope & Martyr",
+    "06-21": "St. Aloysius Gonzaga, Confessor", "06-22": "St. Paulinus of Nola, Bishop & Confessor", "06-23": "Vigil of St. John the Baptist", "06-24": "Nativity of St. John the Baptist",
+    "06-25": "St. William, Abbot", "06-26": "Ss. John & Paul, Martyrs", "06-27": "Feria in Season", "06-28": "St. Irenaeus, Bishop & Martyr (Vigil)",
+    "06-29": "Ss. Peter & Paul, Apostles", "06-30": "Commemoration of St. Paul, Apostle",
+    "07-01": "Most Precious Blood of Our Lord", "07-02": "Visitation of B.V.M.", "07-03": "St. Leo II, Pope & Confessor", "07-04": "Within the Octave of Ss. Peter & Paul",
+    "07-05": "St. Anthony Zaccaria, Confessor", "07-06": "Octave Day of Ss. Peter & Paul", "07-07": "Ss. Cyril & Methodius, Bishops & Confessors", "07-08": "St. Elizabeth of Portugal, Queen & Widow",
+    "07-09": "Martyrs of Gorcum", "07-10": "Seven Holy Brothers & Ss. Rufina & Secunda", "07-11": "St. Pius I, Pope & Martyr", "07-12": "St. John Gualbert, Abbot",
+    "07-13": "St. Anacletus, Pope & Martyr", "07-14": "St. Bonaventure, Bishop & Doctor", "07-15": "St. Henry, Emperor & Confessor", "07-16": "Our Lady of Mount Carmel",
+    "07-17": "St. Alexius, Confessor", "07-18": "St. Camillus de Lellis, Confessor", "07-19": "St. Vincent de Paul, Confessor", "07-20": "St. Jerome Emiliani, Confessor",
+    "07-21": "St. Praxedes, Virgin", "07-22": "St. Mary Magdalen, Penitent", "07-23": "St. Apollinaris, Bishop & Martyr", "07-24": "St. Christina, Virgin & Martyr",
+    "07-25": "St. James the Greater, Apostle", "07-26": "St. Anne, Mother of B.V.M.", "07-27": "St. Pantaleon, Martyr", "07-28": "Ss. Nazarius, Celsus, Victor I & Innocent I",
+    "07-29": "St. Martha, Virgin", "07-30": "Ss. Abdon & Sennen, Martyrs", "07-31": "St. Ignatius of Loyola, Confessor",
+    "08-01": "St. Peter in Chains / Holy Machabees", "08-02": "St. Alphonsus Liguori, Bishop & Doctor", "08-03": "Feria in Season", "08-04": "St. Dominic, Confessor",
+    "08-05": "Dedication of St. Mary Major (Our Lady of the Snows)", "08-06": "Transfiguration of Our Lord", "08-07": "St. Cajetan, Confessor", "08-08": "St. John Mary Vianney, Confessor",
+    "08-09": "Vigil of St. Lawrence", "08-10": "St. Lawrence, Deacon & Martyr", "08-11": "Ss. Tiburtius & Susanna, Martyrs", "08-12": "St. Clare, Virgin",
+    "08-13": "Ss. Hippolytus & Cassian, Martyrs", "08-14": "Vigil of the Assumption", "08-15": "Assumption of B.V.M.", "08-16": "St. Joachim, Father of B.V.M.",
+    "08-17": "St. Hyacinth, Confessor", "08-18": "St. Agapitus, Martyr", "08-19": "St. John Eudes, Confessor", "08-20": "St. Bernard, Abbot & Doctor",
+    "08-21": "St. Jane Frances de Chantal, Widow", "08-22": "Immaculate Heart of Mary", "08-23": "St. Philip Benizi, Confessor", "08-24": "St. Bartholomew, Apostle",
+    "08-25": "St. Louis, King & Confessor", "08-26": "St. Zephyrinus, Pope & Martyr", "08-27": "St. Joseph Calasanctius, Confessor", "08-28": "St. Augustine, Bishop & Doctor",
+    "08-29": "Beheading of St. John the Baptist", "08-30": "St. Rose of Lima, Virgin", "08-31": "St. Raymond Nonnatus, Confessor",
+    "09-01": "St. Giles, Abbot", "09-02": "St. Stephen of Hungary, King & Confessor", "09-03": "St. Pius X, Pope & Confessor", "09-04": "Feria in Season",
+    "09-05": "St. Lawrence Justinian, Bishop & Confessor", "09-06": "Feria in Season", "09-07": "Feria in Season", "09-08": "Nativity of B.V.M.",
+    "09-09": "St. Peter Claver, Confessor", "09-10": "St. Nicholas of Tolentino, Confessor", "09-11": "Ss. Protus & Hyacinth, Martyrs", "09-12": "Most Holy Name of Mary",
+    "09-13": "Feria in Season", "09-14": "Exaltation of the Holy Cross", "09-15": "Seven Sorrows of B.V.M.", "09-16": "Ss. Cornelius & Cyprian, Martyrs",
+    "09-17": "Impression of Stigmata of St. Francis", "09-18": "St. Joseph of Cupertino, Confessor", "09-19": "St. Januarius & Companions, Martyrs", "09-20": "St. Eustachius & Companions, Martyrs",
+    "09-21": "St. Matthew, Apostle & Evangelist", "09-22": "St. Thomas of Villanova, Bishop & Confessor", "09-23": "St. Linus, Pope & Martyr", "09-24": "Our Lady of Ransom",
+    "09-25": "Feria in Season", "09-26": "Ss. Isaac Jogues & Companions, Martyrs", "09-27": "Ss. Cosmas & Damian, Martyrs", "09-28": "St. Wenceslaus, Duke & Martyr",
+    "09-29": "Dedication of St. Michael the Archangel", "09-30": "St. Jerome, Priest & Doctor",
+    "10-01": "St. Remigius, Bishop & Confessor", "10-02": "Holy Guardian Angels", "10-03": "St. Therese of the Child Jesus, Virgin", "10-04": "St. Francis of Assisi, Confessor",
+    "10-05": "Ss. Placid & Companions, Martyrs", "10-06": "St. Bruno, Confessor", "10-07": "Our Lady of the Most Holy Rosary", "10-08": "St. Bridget of Sweden, Widow",
+    "10-09": "St. John Leonard, Confessor", "10-10": "St. Francis Borgia, Confessor", "10-11": "Maternity of B.V.M.", "10-12": "Feria in Season",
+    "10-13": "St. Edward, King & Confessor", "10-14": "St. Callistus I, Pope & Martyr", "10-15": "St. Teresa of Avila, Virgin", "10-16": "St. Hedwig, Widow",
+    "10-17": "St. Margaret Mary Alacoque, Virgin", "10-18": "St. Luke, Evangelist", "10-19": "St. Peter of Alcantara, Confessor", "10-20": "St. John Cantius, Confessor",
+    "10-21": "St. Hilarion, Abbot", "10-22": "Feria in Season", "10-23": "St. Anthony Mary Claret, Bishop & Confessor", "10-24": "St. Raphael the Archangel",
+    "10-25": "Ss. Chrysanthus & Daria, Martyrs", "10-26": "St. Evaristus, Pope & Martyr", "10-27": "Vigil of Ss. Simon & Jude", "10-28": "Ss. Simon & Jude, Apostles",
+    "10-29": "Feria in Season", "10-30": "Feria in Season", "10-31": "Vigil of All Saints",
+    "11-01": "All Saints", "11-02": "Commemoration of All Faithful Departed (All Souls)", "11-03": "Feria in Season", "11-04": "St. Charles Borromeo, Bishop & Confessor",
+    "11-05": "Feria in Season", "11-06": "Feria in Season", "11-07": "Feria in Season", "11-08": "Octave Day of All Saints",
+    "11-09": "Dedication of the Archbasilica of St. John Lateran", "11-10": "St. Andrew Avellino, Confessor", "11-11": "St. Martin of Tours, Bishop & Confessor", "11-12": "St. Martin I, Pope & Martyr",
+    "11-13": "St. Didacus, Confessor", "11-14": "St. Josaphat, Bishop & Martyr", "11-15": "St. Albert the Great, Bishop & Doctor", "11-16": "St. Gertrude, Virgin",
+    "11-17": "St. Gregory Thaumaturgus, Bishop & Confessor", "11-18": "Dedication of Basilicas of Ss. Peter & Paul", "11-19": "St. Elizabeth of Hungary, Queen & Widow", "11-20": "St. Felix of Valois, Confessor",
+    "11-21": "Presentation of B.V.M.", "11-22": "St. Cecilia, Virgin & Martyr", "11-23": "St. Clement I, Pope & Martyr", "11-24": "St. John of the Cross, Doctor",
+    "11-25": "St. Catherine of Alexandria, Virgin & Martyr", "11-26": "St. Sylvester, Abbot", "11-27": "Feria in Season", "11-28": "Feria in Season",
+    "11-29": "St. Saturninus, Martyr (Vigil)", "11-30": "St. Andrew, Apostle",
+    "12-01": "Feria in Advent", "12-02": "St. Bibiana, Virgin & Martyr", "12-03": "St. Francis Xavier, Confessor", "12-04": "St. Peter Chrysologus, Bishop & Doctor",
+    "12-05": "St. Sabbas, Abbot", "12-06": "St. Nicholas, Bishop & Confessor", "12-07": "St. Ambrose, Bishop & Doctor", "12-08": "Immaculate Conception of B.V.M.",
+    "12-09": "Feria in Advent", "12-10": "St. Melchiades, Pope & Martyr", "12-11": "St. Damasus I, Pope & Confessor", "12-12": "Feria in Advent",
+    "12-13": "St. Lucy, Virgin & Martyr", "12-14": "Feria in Advent", "12-15": "Octave Day of Immaculate Conception", "12-16": "St. Eusebius, Bishop & Martyr",
+    "12-17": "Feria in Advent", "12-18": "Feria in Advent", "12-19": "Feria in Advent", "12-20": "Feria in Advent",
+    "12-21": "St. Thomas, Apostle", "12-22": "Feria in Advent", "12-23": "Feria in Advent", "12-24": "Christmas Eve (Vigil of Nativity)",
+    "12-25": "Nativity of Our Lord Jesus Christ (Christmas)", "12-26": "St. Stephen, First Martyr", "12-27": "St. John, Apostle & Evangelist", "12-28": "Holy Innocents, Martyrs",
+    "12-29": "St. Thomas of Canterbury, Bishop & Martyr", "12-30": "Within the Octave of Christmas", "12-31": "St. Sylvester I, Pope & Confessor"
+  };
 
   function easterDate(year) {
     const a = year % 19, b = Math.floor(year / 100), c = year % 100;
@@ -807,8 +904,28 @@
 
   const LIT_COLORS = { White: "#f7f5ee", Red: "#b81d24", Green: "#236b38", Violet: "#6b3fa0", Black: "#222222" };
 
+  function getEmberDayDates(year, easter) {
+    const ashWed = shiftDays(easter, -46);
+    const firstSunLent = shiftDays(ashWed, 4);
+    const pentecost = shiftDays(easter, 49);
+    const exaltation = new Date(year, 8, 14);
+    const daysToWedEx = (3 - exaltation.getDay() + 7) % 7;
+    const septWed = shiftDays(exaltation, daysToWedEx);
+    const dec13 = new Date(year, 11, 13);
+    const daysToWedDec = (3 - dec13.getDay() + 7) % 7;
+    const decWed = shiftDays(dec13, daysToWedDec);
+
+    return [
+      shiftDays(firstSunLent, 3), shiftDays(firstSunLent, 5), shiftDays(firstSunLent, 6),
+      shiftDays(pentecost, 3), shiftDays(pentecost, 5), shiftDays(pentecost, 6),
+      septWed, shiftDays(septWed, 2), shiftDays(septWed, 3),
+      decWed, shiftDays(decWed, 2), shiftDays(decWed, 3)
+    ];
+  }
+
   function getDayEntries(dateObj) {
-    const easter = easterDate(dateObj.getFullYear());
+    const year = dateObj.getFullYear();
+    const easter = easterDate(year);
     const septuagesima = shiftDays(easter, -63);
     const ashWed = shiftDays(easter, -46);
     const palmSun = shiftDays(easter, -7);
@@ -819,7 +936,11 @@
     const corpus = shiftDays(easter, 60);
     const sacredHeart = shiftDays(easter, 68);
 
-    const entries = [];
+    const mmdd = `${String(dateObj.getMonth() + 1).padStart(2, "0")}-${String(dateObj.getDate()).padStart(2, "0")}`;
+    const dailySaint = DAILY_ROMAN_SAINTS[mmdd] || "Commemoration of the Saints";
+
+    const entries = [{ name: dailySaint, rank: "Daily Saint / Ordo", litColor: "White", order: "roman", orderLabel: "1962 Roman Missal" }];
+
     if (isSameYMD(dateObj, septuagesima)) entries.push({ name: "Septuagesima Sunday", rank: "1st Class", litColor: "Violet", order: "roman", orderLabel: "1962 Roman / SSPX" });
     if (isSameYMD(dateObj, ashWed)) entries.push({ name: "Ash Wednesday", rank: "1st Class", litColor: "Violet", order: "roman", orderLabel: "1962 Roman / SSPX" });
     if (isSameYMD(dateObj, palmSun)) entries.push({ name: "Palm Sunday", rank: "1st Class", litColor: "Violet", order: "roman", orderLabel: "1962 Roman / SSPX" });
@@ -831,16 +952,39 @@
     if (isSameYMD(dateObj, corpus)) entries.push({ name: "Corpus Christi", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" });
     if (isSameYMD(dateObj, sacredHeart)) entries.push({ name: "Most Sacred Heart of Jesus", rank: "1st Class", litColor: "White", order: "roman", orderLabel: "1962 Roman / SSPX" });
 
-    const mmdd = `${String(dateObj.getMonth() + 1).padStart(2, "0")}-${String(dateObj.getDate()).padStart(2, "0")}`;
     if (MULTI_ORDER_FEASTS[mmdd]) entries.push(...MULTI_ORDER_FEASTS[mmdd]);
+
+    const emberDates = getEmberDayDates(year, easter);
+    const isEmberDay = emberDates.some(ed => isSameYMD(ed, dateObj));
+    if (isEmberDay) {
+      entries.push({ name: "Ember Day (Fast, Abstinence & Ordination Prayer)", rank: "2nd Class / Ember", litColor: "Violet", order: "roman", orderLabel: "1962 Roman & Orders" });
+    }
 
     const isLent = dateObj > ashWed && dateObj < easter;
     const isAdvent = dateObj.getMonth() === 11 && dateObj.getDate() < 25;
     const isPaschal = dateObj > easter && dateObj < pentecost;
-    const seasonColor = entries.length ? entries[0].litColor : ((isLent || isAdvent || (dateObj >= septuagesima && dateObj < ashWed)) ? "Violet" : isPaschal ? "White" : "Green");
-    const rule = isSameYMD(dateObj, ashWed) || isSameYMD(dateObj, goodFri) ? "1962 Fast & Abstinence" : dateObj.getDay() === 5 ? "Traditional Friday Abstinence" : dateObj.getDay() === 0 ? "Sunday Mass Obligation" : "Standard Liturgical Observance";
+    const hasMajorFeast = entries.length > 1;
+    const seasonColor = hasMajorFeast ? entries[1].litColor : ((isLent || isAdvent || (dateObj >= septuagesima && dateObj < ashWed)) ? "Violet" : isPaschal ? "White" : "Green");
 
-    return { entries, seasonColor, rule };
+    const dow = dateObj.getDay();
+    let rule = "Standard Liturgical Observance";
+    if (isSameYMD(dateObj, ashWed) || isSameYMD(dateObj, goodFri)) {
+      rule = "1962 Fast & Complete Abstinence (All ages 7+ abstain; ages 21–59 fast)";
+    } else if (isEmberDay) {
+      rule = "Traditional Ember Day Fast & Abstinence (Roman, Dominican, Franciscan, Carmelite & Benedictine observance)";
+    } else if (isLent && dow === 0) {
+      rule = "Lenten Sunday (No fast on Sundays; traditional meatless Lenten discipline)";
+    } else if (isLent && dow === 5) {
+      rule = "Lenten Friday: 1962 Fast & Complete Abstinence + Traditional Orders Penitential Friday";
+    } else if (isLent) {
+      rule = "Lenten Weekday: 1962 Fast & Partial Abstinence (meat at principal meal only) + Orders Lenten penance";
+    } else if (dow === 5) {
+      rule = "Traditional Friday Abstinence (No meat — Roman, Dominican, Franciscan, Carmelite & Benedictine)";
+    } else if (dow === 0) {
+      rule = "Sunday Mass Obligation";
+    }
+
+    return { entries, seasonColor, rule, dailySaint };
   }
 
   let completedIds = [];
@@ -999,6 +1143,13 @@
     if (btnEl) btnEl.classList.add("active");
     if (tabName === "calendar") drawCalendar();
     if (tabName === "dashboard") renderDashboard();
+    if (tabName === "academy") closeReaderScreen();
+  }
+
+  function closeReaderScreen() {
+    document.getElementById("activeLessonCard").classList.add("hidden");
+    document.getElementById("activeLessonCard").innerHTML = "";
+    document.getElementById("academyBrowseCard").classList.remove("hidden");
   }
 
   function getNextIncompleteItem() {
@@ -1040,11 +1191,14 @@
     if (idx === -1) return;
     const item = ACADEMY_ITEMS[idx];
     const card = document.getElementById("activeLessonCard");
+    const browseCard = document.getElementById("academyBrowseCard");
+    browseCard.classList.add("hidden");
     card.classList.remove("hidden");
 
-    // If this is a Douay-Rheims Bible book, load exact Challoner Douay-Rheims verses + chapter selector
+    const backBtnHtml = `<button type="button" class="btn ghost" onclick="closeReaderScreen()">&larr; Back to Academy</button>`;
+
     if (item.bookMeta) {
-      card.innerHTML = `<span class="badge">${item.category}</span><h3>${item.title}</h3><p style="margin-top:0.5rem;">Loading exact Douay-Rheims chapter text...</p>`;
+      card.innerHTML = `<div class="reader-top">${backBtnHtml}<span class="badge">${item.category}</span></div><h3>${item.title}</h3><p style="margin-top:0.5rem;">Loading exact Douay-Rheims chapter text...</p>`;
       card.scrollIntoView({ behavior: "smooth" });
 
       const drData = await ensureFullDouayLoaded();
@@ -1107,7 +1261,7 @@
       `).join("");
 
       card.innerHTML = `
-        <span class="badge">${item.category} • Chapter ${chapterNum} of ${totalCh}</span>
+        <div class="reader-top">${backBtnHtml}<span class="badge">${item.category} • Chapter ${chapterNum} of ${totalCh}</span></div>
         <h3>${b.name} — Chapter ${chapterNum}</h3>
         <div class="chapter-bar">
           <strong>Select Chapter:</strong>
@@ -1125,7 +1279,6 @@
       return;
     }
 
-    // Standard Catechism Lesson
     ACTIVE_QUIZ_DATA = { itemId, questions: item.quiz };
     const quizHtml = item.quiz.map((qItem, qIdx) => `
       <div class="quiz-q">
@@ -1135,7 +1288,7 @@
     `).join("");
 
     card.innerHTML = `
-      <span class="badge">${item.category}</span>
+      <div class="reader-top">${backBtnHtml}<span class="badge">${item.category}</span></div>
       <h3>${item.title}</h3>
       <div class="bilingual-row">
         <div class="en-text"><span class="col-tag">English Reading</span><p>${item.summaryEn}</p></div>
@@ -1236,9 +1389,7 @@
   function renderSelectedCalDetail() {
     const info = getDayEntries(selectedCalDate);
     const dateLabel = selectedCalDate.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
-    const feastsHtml = info.entries.length
-      ? info.entries.map(e => `<div class="detail-feast-card ord-${e.order}"><div style="font-size:0.72rem; text-transform:uppercase; opacity:0.9;">${e.orderLabel} • ${e.rank} • Vestments: ${e.litColor}</div><div style="font-size:1rem; font-weight:700; margin-top:0.15rem;">${e.name}</div></div>`).join("")
-      : `<p style="margin-top:0.5rem; color:var(--muted); font-family:system-ui,sans-serif; font-size:0.9rem;">No specific feast listed on this date (${selectedCalDate.getDay() === 0 ? "Sunday" : "Weekday"} in season).</p>`;
+    const feastsHtml = info.entries.map(e => `<div class="detail-feast-card ord-${e.order}"><div style="font-size:0.72rem; text-transform:uppercase; opacity:0.9;">${e.orderLabel} • ${e.rank} • Vestments: ${e.litColor}</div><div style="font-size:1rem; font-weight:700; margin-top:0.15rem;">${e.name}</div></div>`).join("");
 
     document.getElementById("calDayDetail").innerHTML = `<span class="badge">Vestments: ${info.seasonColor} • ${info.rule}</span><h3>${dateLabel}</h3>${feastsHtml}`;
   }
