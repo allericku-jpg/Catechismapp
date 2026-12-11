@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Domus Fidei — Traditional Catechesis &amp; 1962 Ordo</title>
   <meta name="theme-color" content="#6e1616" />
+  <link
+    rel="manifest"
+    href="data:application/manifest+json,%7B%22name%22%3A%22Domus%20Fidei%22%2C%22short_name%22%3A%22Domus%20Fidei%22%2C%22start_url%22%3A%22.%2F%22%2C%22scope%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f7f2e8%22%2C%22theme_color%22%3A%22%236e1616%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%200%20192%20192%27%253E%253Crect%2520width%3D%27192%27%2520height%3D%27192%27%2520rx%3D%2736%27%2520fill%3D%27%25236e1616%27%2F%3E%253Crect%2520x%3D%2788%27%2520y%3D%2730%27%2520width%3D%2716%27%2520height%3D%27132%27%2520fill%3D%27%2523f6dc8b%27%2F%3E%253Crect%2520x%3D%2746%27%2520y%3D%2768%27%2520width%3D%27100%27%2520height%3D%2716%27%2520fill%3D%27%2523f6dc8b%27%2F%3E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D"
+  />
   <style>
     :root {
       --bg: #f7f2e8;
@@ -1835,6 +1839,11 @@
   drawCalendar();
   renderOrdersDirectory();
   loadCompleted();
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
 </script>
 </body>
 </html>
