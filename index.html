@@ -721,7 +721,7 @@
       opts: ["To know God by faith, love Him by charity, and serve Him by obedience to His laws", "To acquire earthly learning alone without sacramental grace", "To rely exclusively on natural human virtue"],
       ans: 0, why: "Man attains eternal beatitude by knowing, loving, and serving God in this world.",
       q2: "Why did God create rational creatures if He is already infinitely happy in Himself?",
-      opts: ["Not out of any need, but freely to manifest His goodness and communicate His own happiness to them", "Because creation increases God's essential perfection", "Out of necessity of His nature"],
+      opts2: ["Not out of any need, but freely to manifest His goodness and communicate His own happiness to them", "Because creation increases God's essential perfection", "Out of necessity of His nature"],
       ans2: 0, why2: "God is infinitely perfect in Himself and creates freely out of pure goodness."
     },
     {
@@ -990,17 +990,17 @@
     const questions = [
       {
         q: `${trackPrefix} ${t.q}`,
-        options: t.opts,
-        answer: t.ans,
+        options: Array.isArray(t.opts) ? t.opts : [],
+        answer: t.ans !== undefined ? t.ans : 0,
         why: t.why
       }
     ];
     if (t.q2) {
       questions.push({
         q: `${trackPrefix} ${t.q2}`,
-        options: t.opts2,
-        answer: t.ans2,
-        why: t.why2
+        options: Array.isArray(t.opts2) ? t.opts2 : (Array.isArray(t.opts) ? t.opts : []),
+        answer: t.ans2 !== undefined ? t.ans2 : (t.ans !== undefined ? t.ans : 0),
+        why: t.why2 || t.why
       });
     }
     questions.push({
@@ -1946,9 +1946,11 @@
   }
 
   function formatQuizBlock(quizQuestions, langMode, headingText, btnLabel) {
+    const safeQuestions = Array.isArray(quizQuestions) ? quizQuestions : [];
     const qPrefix = langMode === "la" ? "Quaestio" : "Q";
     const optLabels = ["A", "B", "C"];
-    const quizHtml = quizQuestions.map((qItem, qIdx) => {
+    const quizHtml = safeQuestions.map((qItem, qIdx) => {
+      const optsList = Array.isArray(qItem.options) ? qItem.options : [];
       const displayQuestion =
         langMode === "la"
           ? (qItem.laQ || `Quaestio ${qIdx + 1} (De Doctrina / Scriptura): ${qItem.q}`)
@@ -1959,7 +1961,7 @@
       return `
         <div class="quiz-q">
           <p><strong>${qPrefix} ${qIdx + 1}. ${displayQuestion}</strong></p>
-          ${qItem.options.map((opt, oIdx) => `<label class="quiz-opt"><input type="radio" name="q_active_${qIdx}" value="${oIdx}" /> <strong>(${langMode === "la" ? "Optio " + optLabels[oIdx] : optLabels[oIdx]})</strong> ${opt}</label>`).join("")}
+          ${optsList.map((opt, oIdx) => `<label class="quiz-opt"><input type="radio" name="q_active_${qIdx}" value="${oIdx}" /> <strong>(${langMode === "la" ? "Optio " + optLabels[oIdx] : optLabels[oIdx]})</strong> ${opt}</label>`).join("")}
         </div>
       `;
     }).join("");
