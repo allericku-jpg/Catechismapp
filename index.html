@@ -1582,233 +1582,6 @@
   let FULL_DR_CACHE = null;
   const DR_SOURCE_URL = "https://raw.githubusercontent.com/xxruyle/Bible-DouayRheims/master/EntireBible-DR.json";
 
-  const DR_SOURCE_URL = "https://raw.githubusercontent.com/xxruyle/Bible-DouayRheims/master/EntireBible-DR.json";
-
-  // Public-domain Project Gutenberg IDs for the complete verbatim Baltimore Catechisms (Nos. 1–4)
-  const GUTENBERG_CATECHISM_IDS = {
-    bc1: "14551", // Baltimore Catechism No. 1 (Complete)
-    bc2: "14552", // Baltimore Catechism No. 2 (Complete)
-    bc3: "14553", // Baltimore Catechism No. 3 (Complete)
-    bc4: "14554"  // Baltimore Catechism No. 4 — Fr. Kinkead's Explanation (Complete)
-  };
-
-  // Complete Wikisource chapter map for the Catechism of the Council of Trent (Roman Catechism)
-  const RC_WIKISOURCE_PAGES = {
-    "rc-1-0": "The_Catechism_of_the_Council_of_Trent/Preface",
-    "rc-1-1": "The_Catechism_of_the_Council_of_Trent/Part_I/Article_I",
-    "rc-1-2": "The_Catechism_of_the_Council_of_Trent/Part_I/Article_II",
-    "rc-1-3": "The_Catechism_of_the_Council_of_Trent/Part_I/Article_III",
-    "rc-1-4": "The_Catechism_of_the_Council_of_Trent/Part_I/Article_IV",
-    "rc-1-5": "The_Catechism_of_the_Council_of_Trent/Part_I/Article_V",
-    "rc-1-6": "The_Catechism_of_the_Council_of_Trent/Part_I/Article_VI",
-    "rc-1-7": "The_Catechism_of_the_Council_of_Trent/Part_I/Article_VII",
-    "rc-1-8": "The_Catechism_of_the_Council_of_Trent/Part_I/Article_VIII",
-    "rc-1-9": "The_Catechism_of_the_Council_of_Trent/Part_I/Article_IX",
-    "rc-1-10": "The_Catechism_of_the_Council_of_Trent/Part_I/Article_X",
-    "rc-1-11": "The_Catechism_of_the_Council_of_Trent/Part_I/Article_XI",
-    "rc-1-12": "The_Catechism_of_the_Council_of_Trent/Part_I/Article_XII",
-    "rc-2-1": "The_Catechism_of_the_Council_of_Trent/Part_II/On_the_Sacraments_in_General",
-    "rc-2-2": "The_Catechism_of_the_Council_of_Trent/Part_II/On_the_Sacrament_of_Baptism",
-    "rc-2-3": "The_Catechism_of_the_Council_of_Trent/Part_II/On_the_Sacrament_of_Confirmation",
-    "rc-2-4": "The_Catechism_of_the_Council_of_Trent/Part_II/On_the_Sacrament_of_the_Eucharist",
-    "rc-2-5": "The_Catechism_of_the_Council_of_Trent/Part_II/On_the_Sacrament_of_Penance",
-    "rc-2-6": "The_Catechism_of_the_Council_of_Trent/Part_II/On_the_Sacrament_of_Extreme_Unction",
-    "rc-2-7": "The_Catechism_of_the_Council_of_Trent/Part_II/On_the_Sacrament_of_Holy_Orders",
-    "rc-2-8": "The_Catechism_of_the_Council_of_Trent/Part_II/On_the_Sacrament_of_Matrimony",
-    "rc-3-0": "The_Catechism_of_the_Council_of_Trent/Part_III/On_the_Decalogue_in_General",
-    "rc-3-1": "The_Catechism_of_the_Council_of_Trent/Part_III/First_Commandment",
-    "rc-3-2": "The_Catechism_of_the_Council_of_Trent/Part_III/Second_Commandment",
-    "rc-3-3": "The_Catechism_of_the_Council_of_Trent/Part_III/Third_Commandment",
-    "rc-3-4": "The_Catechism_of_the_Council_of_Trent/Part_III/Fourth_Commandment",
-    "rc-3-5": "The_Catechism_of_the_Council_of_Trent/Part_III/Fifth_Commandment",
-    "rc-3-6": "The_Catechism_of_the_Council_of_Trent/Part_III/Sixth_Commandment",
-    "rc-3-7": "The_Catechism_of_the_Council_of_Trent/Part_III/Seventh_Commandment",
-    "rc-3-8": "The_Catechism_of_the_Council_of_Trent/Part_III/Eighth_Commandment",
-    "rc-3-9": "The_Catechism_of_the_Council_of_Trent/Part_III/Ninth_and_Tenth_Commandments",
-    "rc-4-1": "The_Catechism_of_the_Council_of_Trent/Part_IV/On_Prayer",
-    "rc-4-2": "The_Catechism_of_the_Council_of_Trent/Part_IV/Preface_to_the_Lord%27s_Prayer",
-    "rc-4-3": "The_Catechism_of_the_Council_of_Trent/Part_IV/First_and_Second_Petitions",
-    "rc-4-4": "The_Catechism_of_the_Council_of_Trent/Part_IV/Third_and_Fourth_Petitions",
-    "rc-4-5": "The_Catechism_of_the_Council_of_Trent/Part_IV/Fifth_Petition",
-    "rc-4-6": "The_Catechism_of_the_Council_of_Trent/Part_IV/Sixth_and_Seventh_Petitions"
-  };
-
-  let FULL_CATECHISM_BOOKS_CACHE = {};
-
-  function parseBaltimoreLessonsFromFullText(rawText, prefix) {
-    // Strip Project Gutenberg header and footer boilerplate
-    let text = rawText.replace(/\r\n/g, "\n");
-    const startMatch = text.match(/\*\*\*\s*START OF (?:THE|THIS) PROJECT GUTENBERG EBOOK[^\n]*\n/i);
-    if (startMatch) text = text.slice(startMatch.index + startMatch[0].length);
-    const endMatch = text.match(/\*\*\*\s*END OF (?:THE|THIS) PROJECT GUTENBERG EBOOK/i);
-    if (endMatch) text = text.slice(0, endMatch.index);
-
-    // Split by LESSON headings (e.g., LESSON FIRST, LESSON 1, LESSON I, etc.)
-    const ordinals = {
-      FIRST: 1, SECOND: 2, THIRD: 3, FOURTH: 4, FIFTH: 5, SIXTH: 6, SEVENTH: 7, EIGHTH: 8, NINTH: 9, TENTH: 10,
-      ELEVENTH: 11, TWELFTH: 12, THIRTEENTH: 13, FOURTEENTH: 14, FIFTEENTH: 15, SIXTEENTH: 16, SEVENTEENTH: 17,
-      EIGHTEENTH: 18, NINETEENTH: 19, TWENTIETH: 20, "TWENTY-FIRST": 21, "TWENTY-SECOND": 22, "TWENTY-THIRD": 23,
-      "TWENTY-FOURTH": 24, "TWENTY-FIFTH": 25, "TWENTY-SIXTH": 26, "TWENTY-SEVENTH": 27, "TWENTY-EIGHTH": 28,
-      "TWENTY-NINTH": 29, THIRTIETH: 30, "THIRTY-FIRST": 31, "THIRTY-SECOND": 32, "THIRTY-THIRD": 33,
-      "THIRTY-FOURTH": 34, "THIRTY-FIFTH": 35, "THIRTY-SIXTH": 36, "THIRTY-SEVENTH": 37,
-      I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7, VIII: 8, IX: 9, X: 10, XI: 11, XII: 12, XIII: 13,
-      XIV: 14, XV: 15, XVI: 16, XVII: 17, XVIII: 18, XIX: 19, XX: 20, XXI: 21, XXII: 22, XXIII: 23,
-      XXIV: 24, XXV: 25, XXVI: 26, XXVII: 27, XXVIII: 28, XXIX: 29, XXX: 30, XXXI: 31, XXXII: 32,
-      XXXIII: 33, XXXIV: 34, XXXV: 35, XXXVI: 36, XXXVII: 37
-    };
-
-    const lessonRegex = /(?:^|\n)\s*LESSON\s+([A-Z0-9-]+)[.:]?\s*([^\n]*)/gi;
-    const markers = [];
-    let m;
-    while ((m = lessonRegex.exec(text)) !== null) {
-      const token = m[1].toUpperCase().replace(/[^A-Z0-9-]/g, "");
-      const num = /^\d+$/.test(token) ? Number(token) : ordinals[token];
-      if (num && num >= 1 && num <= 37) {
-        markers.push({ num, index: m.index });
-      }
-    }
-
-    // Keep the main body occurrences (skip Table of Contents entries that are shorter than 120 chars apart)
-    const bodyMarkers = [];
-    for (let i = 0; i < markers.length; i++) {
-      const nextIdx = i + 1 < markers.length ? markers[i + 1].index : text.length;
-      if (nextIdx - markers[i].index > 180) {
-        bodyMarkers.push(markers[i]);
-      }
-    }
-
-    const lessonsMap = {};
-    for (let i = 0; i < bodyMarkers.length; i++) {
-      const start = bodyMarkers[i].index;
-      const end = i + 1 < bodyMarkers.length ? bodyMarkers[i + 1].index : text.length;
-      const chunk = text.slice(start, end).trim();
-      if (chunk.length > 100) {
-        lessonsMap[`${prefix}-${bodyMarkers[i].num}`] = chunk;
-      }
-    }
-    return lessonsMap;
-  }
-
-  async function fetchTextWithCorsFallback(targetUrl) {
-    const endpoints = [
-      targetUrl,
-      `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`,
-      `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`
-    ];
-    for (let i = 0; i < endpoints.length; i++) {
-      try {
-        const resp = await fetch(endpoints[i]);
-        if (resp.ok) {
-          const txt = await resp.text();
-          if (txt && txt.length > 500) return txt;
-        }
-      } catch (e) {}
-    }
-    return null;
-  }
-
-  async function ensureCatechismChapterLoaded(itemId) {
-    if (FULL_CATECHISM_BOOKS_CACHE[itemId]) return FULL_CATECHISM_BOOKS_CACHE[itemId];
-
-    const prefix = itemId.split("-")[0];
-    const db = await openDb().catch(() => null);
-
-    // 1. Check IndexedDB cache for single item or whole book
-    if (db) {
-      const cachedSingle = await new Promise((resolve) => {
-        const tx = db.transaction("store", "readonly");
-        const req = tx.objectStore("store").get("cat_full_" + itemId);
-        req.onsuccess = () => resolve(req.result || null);
-        req.onerror = () => resolve(null);
-      });
-      if (cachedSingle) {
-        FULL_CATECHISM_BOOKS_CACHE[itemId] = cachedSingle;
-        return cachedSingle;
-      }
-
-      if (GUTENBERG_CATECHISM_IDS[prefix]) {
-        const cachedBook = await new Promise((resolve) => {
-          const tx = db.transaction("store", "readonly");
-          const req = tx.objectStore("store").get("cat_book_" + prefix);
-          req.onsuccess = () => resolve(req.result || null);
-          req.onerror = () => resolve(null);
-        });
-        if (cachedBook && cachedBook[itemId]) {
-          Object.assign(FULL_CATECHISM_BOOKS_CACHE, cachedBook);
-          return cachedBook[itemId];
-        }
-      }
-    }
-
-    // 2. Check optional local JSON override in your GitHub repo (./bc1.json .. ./bc4.json, ./roman-catechism.json)
-    const localFileMap = {
-      bc1: "./bc1.json",
-      bc2: "./bc2.json",
-      bc3: "./bc3.json",
-      bc4: "./bc4.json",
-      rc: "./roman-catechism.json"
-    };
-    if (localFileMap[prefix]) {
-      try {
-        const localResp = await fetch(localFileMap[prefix]);
-        if (localResp.ok) {
-          const localJson = await localResp.json();
-          if (localJson && localJson[itemId]) {
-            Object.assign(FULL_CATECHISM_BOOKS_CACHE, localJson);
-            if (db) {
-              const wtx = db.transaction("store", "readwrite");
-              wtx.objectStore("store").put(localJson[itemId], "cat_full_" + itemId);
-            }
-            return localJson[itemId];
-          }
-        }
-      } catch (e) {}
-    }
-
-    // 3. Auto-download complete Baltimore Catechism book (Nos. 1–4) from Project Gutenberg and parse all lessons
-    if (GUTENBERG_CATECHISM_IDS[prefix]) {
-      const ebookId = GUTENBERG_CATECHISM_IDS[prefix];
-      const pgUrl = `https://www.gutenberg.org/cache/epub/${ebookId}/pg${ebookId}.txt`;
-      const rawBookText = await fetchTextWithCorsFallback(pgUrl);
-      if (rawBookText) {
-        const parsedLessons = parseBaltimoreLessonsFromFullText(rawBookText, prefix);
-        if (Object.keys(parsedLessons).length > 0) {
-          Object.assign(FULL_CATECHISM_BOOKS_CACHE, parsedLessons);
-          if (db) {
-            const wtx = db.transaction("store", "readwrite");
-            wtx.objectStore("store").put(parsedLessons, "cat_book_" + prefix);
-          }
-          if (parsedLessons[itemId]) return parsedLessons[itemId];
-        }
-      }
-    }
-
-    // 4. Auto-download complete Roman Catechism chapter from Wikisource API (native CORS supported)
-    const wikiTitle = RC_WIKISOURCE_PAGES[itemId];
-    if (wikiTitle) {
-      try {
-        const apiUrl = `https://en.wikisource.org/w/api.php?action=query&prop=extracts&explaintext=1&titles=${wikiTitle}&format=json&origin=*`;
-        const resp = await fetch(apiUrl);
-        if (resp.ok) {
-          const data = await resp.json();
-          const pages = data && data.query && data.query.pages ? data.query.pages : {};
-          const firstKey = Object.keys(pages)[0];
-          const extract = firstKey && pages[firstKey].extract ? pages[firstKey].extract.trim() : "";
-          if (extract && extract.length > 120) {
-            FULL_CATECHISM_BOOKS_CACHE[itemId] = extract;
-            if (db) {
-              const wtx = db.transaction("store", "readwrite");
-              wtx.objectStore("store").put(extract, "cat_full_" + itemId);
-            }
-            return extract;
-          }
-        }
-      } catch (e) {}
-    }
-
-    return null;
-  }
-
   function setThemeMode(mode) {
     const isDark = mode === "dark";
     document.body.classList.toggle("dark-theme", isDark);
@@ -2223,8 +1996,10 @@
         const formattedVerses = verseNums.map(v => `<strong>${v}.</strong> ${versesObj[v]}`).join("<br />");
         const latinNote = `<div class="la-text" style="padding:0.75rem; margin-bottom:0.75rem; background:var(--surface-warm); border-radius:6px;"><span class="col-tag">Vulgata Clementina • Liber ${b.name}, Caput ${chapterNum}</span><p>${item.summaryLa}</p></div>`;
 
-        if (langMode === "both" || langMode === "la") {
+        if (langMode === "both") {
           passageHtml = `<div class="scripture-box">${latinNote}<span class="col-tag">Douay-Rheims Text • ${b.name} Chapter ${chapterNum} (${verseNums.length} Verses)</span><div>${formattedVerses}</div></div>`;
+        } else if (langMode === "la") {
+          passageHtml = `<div class="scripture-box">${latinNote}<span class="col-tag">Douay-Rheims Text • ${b.name} Chapter ${chapterNum}</span><div>${formattedVerses}</div></div>`;
         } else {
           passageHtml = `<div class="scripture-box"><span class="col-tag">Douay-Rheims Text • ${b.name} Chapter ${chapterNum} (${verseNums.length} Verses)</span><div>${formattedVerses}</div></div>`;
         }
@@ -2261,25 +2036,7 @@
       return;
     }
 
-    // Catechism lesson or Roman Catechism chapter: fetch full verbatim text automatically
     ACTIVE_QUIZ_DATA = { itemId, questions: item.quiz };
-    card.innerHTML = `
-      <div class="reader-top">${backBtnHtml}<span class="badge">${item.category}</span></div>
-      <h3>${item.title}</h3>
-      <div class="bilingual-row">
-        <div class="en-text"><span class="col-tag">English Overview</span><p>${item.summaryEn}</p></div>
-        <div class="la-text"><span class="col-tag">Latine</span><p>${item.summaryLa}</p></div>
-      </div>
-      <div class="scripture-box"><p>Loading full verbatim text for ${item.title}...</p></div>
-    `;
-    setLangMode(langMode);
-    card.scrollIntoView({ behavior: "smooth" });
-
-    const fullCatText = await ensureCatechismChapterLoaded(itemId);
-    const formattedFullCat = fullCatText
-      ? `<div class="scripture-box"><span class="col-tag">Full Verbatim Text • ${item.category}</span><div style="white-space:pre-line;">${fullCatText}</div></div>`
-      : "";
-
     const quizHeading =
       langMode === "la"
         ? `Probatio Doctrinalis (${item.quiz.length} Quaestiones • 80% Necessarium)`
@@ -2290,13 +2047,13 @@
       <div class="reader-top">${backBtnHtml}<span class="badge">${item.category}</span></div>
       <h3>${item.title}</h3>
       <div class="bilingual-row">
-        <div class="en-text"><span class="col-tag">English Overview</span><p>${item.summaryEn}</p></div>
+        <div class="en-text"><span class="col-tag">English Reading</span><p>${item.summaryEn}</p></div>
         <div class="la-text"><span class="col-tag">Latine</span><p>${item.summaryLa}</p></div>
       </div>
-      ${formattedFullCat}
       ${formatQuizBlock(item.quiz, langMode, quizHeading, submitBtnLabel)}
     `;
     setLangMode(langMode);
+    card.scrollIntoView({ behavior: "smooth" });
   }
 
   async function gradeActiveQuiz() {
