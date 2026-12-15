@@ -588,7 +588,7 @@
     <button type="button" class="nav-item" data-tab="settings" onclick="openTab('settings', 'Settings', this)" aria-label="Settings">
       <svg class="tab-sym" viewBox="0 0 24 24" aria-hidden="true">
         <circle cx="12" cy="12" r="3" />
-        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06-.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
       </svg>
       <span class="tab-label">Settings</span>
     </button>
@@ -727,7 +727,7 @@
       ans: 0, why: "Man attains eternal beatitude by knowing, loving, and serving God in this world.",
       q2: "Why did God create rational creatures if He is already infinitely happy in Himself?",
       opts: ["Not out of any need, but freely to manifest His goodness and communicate His own happiness to them", "Because creation increases God's essential perfection", "Out of necessity of His nature"],
-      ans: 0, why: "God is infinitely perfect in Himself and creates freely out of pure goodness."
+      ans2: 0, why2: "God is infinitely perfect in Himself and creates freely out of pure goodness."
     },
     {
       num: 2, topic: "On God and His Perfections",
@@ -1580,7 +1580,15 @@
   let calViewDate = new Date();
   let selectedCalDate = new Date();
   let FULL_DR_CACHE = null;
+  let FULL_CAT_BOOKS_CACHE = {};
   const DR_SOURCE_URL = "https://raw.githubusercontent.com/xxruyle/Bible-DouayRheims/master/EntireBible-DR.json";
+  const CATECHISM_JSON_URLS = {
+    bc1: "./bc1.json",
+    bc2: "./bc2.json",
+    bc3: "./bc3.json",
+    bc4: "./bc4.json",
+    rc: "./roman-catechism.json"
+  };
 
   function setThemeMode(mode) {
     const isDark = mode === "dark";
@@ -1654,6 +1662,35 @@
       const wtx = db.transaction("store", "readwrite");
       wtx.objectStore("store").put(json, "entireDouayRheims");
       return FULL_DR_CACHE;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function ensureCatechismBookLoaded(prefix) {
+    if (FULL_CAT_BOOKS_CACHE[prefix]) return FULL_CAT_BOOKS_CACHE[prefix];
+    const url = CATECHISM_JSON_URLS[prefix];
+    if (!url) return null;
+    try {
+      const db = await openDb();
+      const storeKey = "cat_book_" + prefix;
+      const cached = await new Promise((resolve) => {
+        const tx = db.transaction("store", "readonly");
+        const req = tx.objectStore("store").get(storeKey);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+      if (cached) {
+        FULL_CAT_BOOKS_CACHE[prefix] = cached;
+        return FULL_CAT_BOOKS_CACHE[prefix];
+      }
+      const resp = await fetch(url);
+      if (!resp.ok) return null;
+      const json = await resp.json();
+      FULL_CAT_BOOKS_CACHE[prefix] = json;
+      const wtx = db.transaction("store", "readwrite");
+      wtx.objectStore("store").put(json, storeKey);
+      return FULL_CAT_BOOKS_CACHE[prefix];
     } catch (e) {
       return null;
     }
@@ -2036,6 +2073,12 @@
       return;
     }
 
+    const prefix = itemId.split("-")[0];
+    const bookJson = await ensureCatechismBookLoaded(prefix);
+    const jsonEntry = bookJson && bookJson[itemId] ? bookJson[itemId] : null;
+    const displayEn = jsonEntry && jsonEntry.en ? jsonEntry.en : item.summaryEn;
+    const displayLa = jsonEntry && jsonEntry.la ? jsonEntry.la : item.summaryLa;
+
     ACTIVE_QUIZ_DATA = { itemId, questions: item.quiz };
     const quizHeading =
       langMode === "la"
@@ -2047,8 +2090,8 @@
       <div class="reader-top">${backBtnHtml}<span class="badge">${item.category}</span></div>
       <h3>${item.title}</h3>
       <div class="bilingual-row">
-        <div class="en-text"><span class="col-tag">English Reading</span><p>${item.summaryEn}</p></div>
-        <div class="la-text"><span class="col-tag">Latine</span><p>${item.summaryLa}</p></div>
+        <div class="en-text"><span class="col-tag">English Reading</span><div style="white-space:pre-line;">${displayEn}</div></div>
+        <div class="la-text"><span class="col-tag">Latine</span><div style="white-space:pre-line;">${displayLa}</div></div>
       </div>
       ${formatQuizBlock(item.quiz, langMode, quizHeading, submitBtnLabel)}
     `;
