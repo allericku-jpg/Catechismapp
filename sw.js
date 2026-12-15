@@ -1,4 +1,4 @@
-const CACHE_NAME = "domus-fidei-v2";
+const CACHE_NAME = "domus-fidei-v3";
 const CORE_ASSETS = ["./", "./index.html", "./manifest.json"];
 
 function renderCrucifixPng(size) {
