@@ -1753,9 +1753,6 @@
       if (mode === "en") el.classList.add("en-only");
       if (mode === "la") el.classList.add("la-only");
     });
-    if (ACTIVE_QUIZ_DATA && !document.getElementById("activeLessonCard").classList.contains("hidden")) {
-      startTrackItem(ACTIVE_QUIZ_DATA.itemId, ACTIVE_QUIZ_DATA.chapterNum || 1);
-    }
   }
 
   function currentLangMode() {
